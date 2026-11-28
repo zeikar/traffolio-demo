@@ -923,6 +923,17 @@
         }
       ],
       "referrers": []
+    },
+    "2026-11-28": {
+      "paths": [
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio",
+          "title": "Overview",
+          "uniques": 1
+        }
+      ],
+      "referrers": []
     }
   }
 }
