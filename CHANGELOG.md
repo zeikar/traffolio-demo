@@ -9,6 +9,7 @@ To update an existing Traffolio repository, see [Updating Traffolio](README.md#u
 ### Collection
 
 - Your account's follower count is recorded once per run date in `data/account.json`, from the `GET /user` call the run already makes, and shown as a line in the README section and a panel in the local dashboard. The history starts with the first run after updating. Public mode neither records nor shows it.
+- A repository whose traffic GitHub stopped updating (its window ends more than 3 days before the others') no longer holds back the data-through date of the whole dashboard. The log and the run Summary name it.
 
 ### Public mode
 

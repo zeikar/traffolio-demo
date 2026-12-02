@@ -202,6 +202,29 @@ describe("updateStatus", () => {
     expect(out.dataThroughDate).toBe("2026-01-26");
   });
 
+  it("a window more than 3 days behind the latest one doesn't hold dataThroughDate back", () => {
+    const through = (...ends: string[]) =>
+      updateStatus(undefined, ends.map((end, i) => ok(i + 1, end)), "2026-01-28").dataThroughDate;
+    expect(through("2026-01-20", "2026-01-26", "2026-01-27")).toBe("2026-01-26");
+    expect(through("2026-01-23", "2026-01-27")).toBe("2026-01-27");
+    expect(through("2026-01-24", "2026-01-27")).toBe("2026-01-24");
+    expect(through("2026-01-27", "2026-01-20")).toBe("2026-01-27");
+    // Nothing to compare with: a window far behind the run date still counts.
+    expect(through("2026-01-10")).toBe("2026-01-10");
+    const out = updateStatus(undefined, [ok(1, "2026-01-20"), ok(2, "2026-01-27")], "2026-01-28");
+    expect(out.repositories["1"]).toEqual({ lastSuccessDate: "2026-01-20", lastError: null });
+  });
+
+  it("stays when only a lagging repository succeeds", () => {
+    const prev: StatusFile = { schemaVersion: 1, dataThroughDate: "2026-01-27", repositories: {} };
+    const out = updateStatus(
+      prev,
+      [ok(1, "2026-01-20"), { repoId: 2, outcome: "error", kind: "rate_limited" }],
+      "2026-01-28",
+    );
+    expect(out.dataThroughDate).toBe("2026-01-27");
+  });
+
   it("dataThroughDate can move back when a later-ending repo is no longer collected", () => {
     const prev: StatusFile = { schemaVersion: 1, dataThroughDate: "2026-01-28", repositories: {} };
     const out = updateStatus(prev, [ok(1, "2026-01-27")], "2026-01-29");

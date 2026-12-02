@@ -600,6 +600,51 @@ describe("data-through date", () => {
   });
 });
 
+describe("a repository whose window stopped advancing", () => {
+  const shiftedBy = (name: string, days: number): Routes =>
+    Object.fromEntries(
+      (["views", "clones"] as const).map((kind) => [
+        trafficPath(name, kind),
+        () =>
+          traffic(kind, (points) =>
+            points.map((p) => ({ ...p, timestamp: new Date(Date.parse(p.timestamp) + days * 86_400_000).toISOString() })),
+          ),
+      ]),
+    );
+  const WARNING = "traffic ends at 2026-10-18, more than 3 days behind; not counted for the data-through date";
+
+  it("is warned about, doesn't hold the date back, and fills in once GitHub returns the days", async () => {
+    const r = await run({ routes: shiftedBy("sample-web", -7) });
+    expect(r.result).toEqual({ exitCode: 0, outcome: "ok", commit: true, dataThroughDate: "2026-10-25" });
+    expect(r.lines).toContain(`octo-sample/sample-web: ${WARNING}`);
+    expect(r.summary).toContain(`- \`octo-sample/sample-web\`: ${WARNING}`);
+    const total7d = async () =>
+      (await readText("README.md")).split("\n").find((l) => l.startsWith("| Views |"))?.split("|")[2]?.trim();
+    expect(await total7d()).toMatch(/^\d+\*$/);
+
+    // Still collected, and the days after its end are missing, not 0.
+    const stored = (await readJson<MonthFile>("data/traffic/100002/2026-10.json")).days;
+    expect(stored["2026-10-18"]).toBeDefined();
+    expect(stored["2026-10-19"]).toBeUndefined();
+
+    const recovered = await run();
+    expect(recovered.lines.join("\n")).not.toContain("traffic ends at");
+    expect(recovered.summary).not.toContain("Repository warnings");
+    expect(await total7d()).toMatch(/^\d+$/);
+
+    // The others fail: the date stays, and the repository is still named.
+    const alone = await run({
+      routes: {
+        ...shiftedBy("sample-web", -7),
+        [trafficPath("sample-cli", "views")]: () => json({ message: "error" }, 403),
+        [trafficPath("Sample-Docs", "views")]: () => json({ message: "error" }, 403),
+      },
+    });
+    expect(alone.result.dataThroughDate).toBe("2026-10-25");
+    expect(alone.lines).toContain(`octo-sample/sample-web: ${WARNING}`);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Responses without a traffic window, and nothing selected
 // ---------------------------------------------------------------------------

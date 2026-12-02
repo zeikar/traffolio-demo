@@ -18,6 +18,7 @@ What failures look like in Actions:
 | `public_mode: true` in a public repo whose `data/index.json` lists a private repository, or is unreadable | Nothing written; nothing deployed to GitHub Pages | Failed (exit 1) |
 | All selected repositories failed | Nothing written | Failed (exit 1) |
 | Some repositories hit transient errors (5xx, network, rate limit) after retries | Successes are committed | Failed (exit 2) |
+| A repository's traffic ends more than 3 days behind (see [Data](data.md)) | Its days up to that end are stored; it doesn't hold the data-through date back | Succeeds with a warning in the log and Summary |
 | A repository returns 403/404 (no permission or traffic not available) | Status recorded, no numbers written | Succeeds with a warning; shown as `—` |
 | Star/fork, referrer or release request returns 401 | Nothing written | Failed (exit 1) |
 | Star/fork, referrer or release request returns 403/404 | That file keeps its previous contents; traffic is committed | Succeeds with a warning in the log |

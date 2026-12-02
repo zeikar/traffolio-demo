@@ -14,15 +14,15 @@ import { checkTrafficToken, decidePreflight, lookupSelfRepository } from "./coll
 import { PAGES_NO_EFFECT, PUBLIC_MODE_NO_EFFECT, checkPublicMode } from "./collector/public-mode.js";
 import { renderOutputs } from "./reporter/outputs.js";
 import { MarkerError, assertMarkers, replaceSection } from "./reporter/readme.js";
-import { renderSummary, repoErrorLabel } from "./reporter/summary.js";
-import type { RepoErrorEntry, SummaryCounts, SummaryInput } from "./reporter/summary.js";
+import { laggingLabel, renderSummary, repoErrorLabel } from "./reporter/summary.js";
+import type { LaggingEntry, RepoErrorEntry, SummaryCounts, SummaryInput } from "./reporter/summary.js";
 import { withFollowerSnapshot } from "./storage/extras-merge.js";
-import { updateIndex, updateStatus } from "./storage/index-status.js";
+import { laggingCutoff, updateIndex, updateStatus } from "./storage/index-status.js";
 import type { RepoResult } from "./storage/index-status.js";
 import { upsertDays } from "./storage/merge.js";
 import { createStore } from "./storage/store.js";
 import type { Store } from "./storage/store.js";
-import type { CollectMode, ErrorKind, MonthFile, Outcome, RepoMeta } from "./types.js";
+import type { CollectMode, ErrorKind, MonthFile, Outcome, RepoMeta, StatusFile } from "./types.js";
 
 export interface CollectDeps {
   env: Record<string, string | undefined>;
@@ -214,7 +214,7 @@ async function collect(
     collectExtras(client, store, selection.selected, runDate, log, trafficRateLimited),
   );
 
-  const { commit, dataThroughDate } = await writeResults(
+  const { commit, dataThroughDate, lagging } = await writeResults(
     store,
     readme,
     selection,
@@ -224,10 +224,11 @@ async function collect(
     runDate,
     decision.mode,
   );
+  for (const entry of lagging) log(`${entry.fullName}: ${laggingLabel(entry)}`);
   const outcome = counts.transient > 0 || extras.partial ? "partial" : "ok";
   return {
     result: { exitCode: outcome === "partial" ? 2 : 0, outcome, commit, dataThroughDate },
-    summary: { outcome, dataThroughDate, counts, extras: extras.summary, perRepoErrors: progress.perRepoErrors },
+    summary: { outcome, dataThroughDate, counts, extras: extras.summary, perRepoErrors: progress.perRepoErrors, lagging },
     pages: decision.mode === "public" && config.pages,
   };
 }
@@ -276,6 +277,16 @@ async function collectTraffic(
   return outcomes;
 }
 
+function laggingRepos(prevStatus: StatusFile | undefined, outcomes: RepoOutcome[]): LaggingEntry[] {
+  const cutoff = laggingCutoff(prevStatus, outcomes.map(toRepoResult));
+  if (cutoff === null) return [];
+  return outcomes.flatMap((o) =>
+    o.outcome === "success" && o.traffic.window && o.traffic.window.end < cutoff
+      ? [{ fullName: o.repo.fullName, end: o.traffic.window.end }]
+      : [],
+  );
+}
+
 function toRepoResult(o: RepoOutcome): RepoResult {
   return o.outcome === "success"
     ? { repoId: o.repo.id, outcome: "success", window: o.traffic.window }
@@ -295,9 +306,11 @@ async function writeResults(
   followers: number | undefined,
   runDate: string,
   mode: CollectMode,
-): Promise<{ commit: boolean; dataThroughDate: string | null }> {
+): Promise<{ commit: boolean; dataThroughDate: string | null; lagging: LaggingEntry[] }> {
   const index = updateIndex(await store.readIndex(), selection, mode);
-  const status = updateStatus(await store.readStatus(), outcomes.map(toRepoResult), runDate);
+  const prevStatus = await store.readStatus();
+  const status = updateStatus(prevStatus, outcomes.map(toRepoResult), runDate);
+  const lagging = laggingRepos(prevStatus, outcomes);
 
   const monthFilesByRepo: Record<string, MonthFile[]> = {};
   for (const id of Object.keys(index.repositories)) monthFilesByRepo[id] = await store.readMonthFiles(id);
@@ -337,5 +350,5 @@ async function writeResults(
   for (const [path, text] of outputs.files) changed.push(await store.writeTextFile(path, text));
   changed.push(...(await writeExtras(store, extras)));
   if (account) changed.push(await store.writeAccount(account));
-  return { commit: changed.includes(true), dataThroughDate: status.dataThroughDate };
+  return { commit: changed.includes(true), dataThroughDate: status.dataThroughDate, lagging };
 }

@@ -14,6 +14,17 @@ export interface SummaryCounts {
   transient: number;
 }
 
+/** A repository collected successfully whose traffic window stopped advancing (see laggingCutoff). */
+export interface LaggingEntry {
+  fullName: string;
+  /** Last date with both views and clones, YYYY-MM-DD. */
+  end: string;
+}
+
+export function laggingLabel(entry: LaggingEntry): string {
+  return `traffic ends at ${entry.end}, more than 3 days behind; not counted for the data-through date`;
+}
+
 /** Results of the star/fork, referrer and release collection, counted per repository. */
 export interface ExtrasCounts {
   starsForks: number;
@@ -50,6 +61,7 @@ export interface SummaryInput {
   /** Absent when the run stopped before the extras ran. */
   extras?: ExtrasCounts | "skipped";
   perRepoErrors: RepoErrorEntry[];
+  lagging?: LaggingEntry[];
 }
 
 /** `forbidden`, `transient`, or `<outcome> (<kind>)` when the kind is more specific. */
@@ -72,9 +84,11 @@ export function renderSummary(input: SummaryInput): string {
     );
   }
   if (input.extras) out.push(`- ${extrasLine(input.extras)}`);
-  if (input.perRepoErrors.length > 0) {
+  const lagging = input.lagging ?? [];
+  if (input.perRepoErrors.length + lagging.length > 0) {
     out.push("", "#### Repository warnings and errors", "");
     for (const entry of input.perRepoErrors) out.push(`- \`${entry.fullName}\`: ${repoErrorLabel(entry)}`);
+    for (const entry of lagging) out.push(`- \`${entry.fullName}\`: ${laggingLabel(entry)}`);
   }
   return out.join("\n") + "\n";
 }
