@@ -7,6 +7,8 @@
 | Views | 380* | 1592* | 2086* |
 | Clones | 118* | 475* | 610* |
 
+Followers: 128 as of 2026-10-27 (+9 since 2026-09-27)
+
 | Repository | Views trend (30d) | Visibility | Views 7d | Views 30d | Clones 7d | Clones 30d | Stars | Forks | Status |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | [octo-sample/sample-cli](repos/100001.md) · [GitHub](https://github.com/octo-sample/sample-cli) | ![trend](assets/sparklines/100001.svg) | public | 231 | 878* | 75 | 250* | 42 | 5 | ok |

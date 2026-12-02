@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type {
+  AccountFile,
   DayMetrics,
   GrowthFile,
   IndexFile,
@@ -27,6 +28,8 @@ export interface DashboardInput {
   /** Each repository's newest referrer month file. */
   referrers: Record<string, ReferrerMonthFile>;
   releases: Record<string, ReleasesFile>;
+  /** Undefined: no followers panel. */
+  account: AccountFile | undefined;
 }
 
 /** [views, uniqueViews, clones, uniqueCloners] */
@@ -57,6 +60,8 @@ export interface DashboardData {
   dataThroughDate: string | null;
   /** See DashboardInput.source. */
   source: string | null;
+  /** Run date (ascending) -> followers of the account; null without stored counts. */
+  followers: Record<string, number> | null;
   /** Keyed by repository id. */
   repos: Record<string, DashboardRepo>;
 }
@@ -115,7 +120,12 @@ export function toDashboardData(input: DashboardInput): DashboardData {
         : null,
     };
   }
-  return { dataThroughDate: input.status.dataThroughDate, source: input.source, repos };
+  return {
+    dataThroughDate: input.status.dataThroughDate,
+    source: input.source,
+    followers: input.account ? sortedRecord(input.account.followers, same) : null,
+    repos,
+  };
 }
 
 const JSON_ESCAPES: Record<string, string> = {
@@ -200,6 +210,11 @@ ${input.source === null ? PUBLISHED_NOTE : LOCAL_NOTE}
 <div class="panelhead"><h2>Stars over time</h2><p id="stars-sub"></p></div>
 <div class="chart" id="stars-chart"></div>
 <p class="foot">Based on current stars; un-stars aren&rsquo;t counted, and a star&rsquo;s date may be off by a day.</p>
+</section>
+<section class="panel" id="followers-panel" hidden>
+<div class="panelhead"><h2>Followers</h2><p id="followers-sub"></p></div>
+<div class="chart" id="followers-chart"></div>
+<p class="foot">Your account&rsquo;s follower count on each run date. GitHub gives no follow dates, so days without a run stay empty.</p>
 </section>
 <section class="panel" id="ref-panel" hidden>
 <div class="panelhead"><h2>Top referrers &amp; pages</h2><p id="ref-sub"></p></div>

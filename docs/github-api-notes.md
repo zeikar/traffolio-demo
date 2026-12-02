@@ -25,6 +25,9 @@ Checked 2026-10-28. All planned facts were confirmed; no deviations from the pla
 - 2026-10-29 (live): `GET /repos/{owner}/{repo}/forks?per_page=100` returns fork repositories with `created_at`; paginated via `Link`; **Metadata: read**.
 - 2026-10-29 (live): `GET /repos/{owner}/{repo}/releases?per_page=100` returns `[{id, tag_name, name, draft, prerelease, published_at, assets: [{name, download_count}]}]`; paginated via `Link`; **Contents: read** for private repositories (https://docs.github.com/en/rest/releases/releases, "List releases"); public repositories need no permission.
 
+## Account
+- 2026-12-02 (live, classic token): `GET /user` includes `followers`; no follow dates. A missing count is tolerated, so a token type that leaves it out only loses this figure.
+
 ## Actions
 - 2026-10-28 https://github.com/actions/checkout/releases/latest (via `gh api`): latest `v7.0.1` -> use `actions/checkout@v7`.
 - 2026-10-28 https://github.com/actions/setup-node/releases/latest (via `gh api`): latest `v7.1.0` -> use `actions/setup-node@v7`.

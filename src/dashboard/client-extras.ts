@@ -1,5 +1,5 @@
 /*
- * Dashboard UI for the extras: stars over time, top referrers and pages,
+ * Dashboard UI for the extras: stars over time, followers, top referrers and pages,
  * release downloads. Concatenated after CLIENT_UI (client.ts) into the same
  * inline script, so it uses its helpers and state; the pure math lives in
  * client-logic.ts. String.raw template: no backticks, no "${", never "</script".
@@ -12,6 +12,7 @@ const PERIOD_LABELS = { "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last
 
 function renderExtras(repo, scope) {
   renderStars(repo, scope);
+  renderFollowers(repo);
   renderReferrers(scope);
   renderReleases(repo, scope);
 }
@@ -81,6 +82,30 @@ function renderStars(repo, scope) {
     },
     empty: !has ? "No star history stored" + (repo ? " for this repository." : ".")
       : end === null ? "No data-through date yet." : "No stars yet.",
+  });
+}
+
+// ---- followers --------------------------------------------------------------
+
+/** An account figure, so only the overview shows it. */
+function renderFollowers(repo) {
+  const summary = data.followers === null ? null : followerSummary(data.followers, state.period);
+  byId("followers-panel").hidden = summary === null || Boolean(repo);
+  if (summary === null || repo) return;
+  byId("followers-sub").textContent = fmt.format(summary.count) + " as of " + summary.date + (summary.since === null ? ""
+    : " · " + (summary.change === 0 ? "no change" : (summary.change > 0 ? "+" : "") + fmt.format(summary.change)) + " since " + summary.since);
+  renderChart(byId("followers-chart"), followerSeries(data.followers, state.period), {
+    label: "Followers of your account",
+    lines: [{ key: "followers", cls: "followers" }],
+    isGap: function (p) { return p.followers === null; },
+    compact: true,
+    fill: function (tip, p) {
+      tip.textContent = "";
+      tip.appendChild(h("div", "t-date", longDate(p.date)));
+      if (p.followers === null) tip.appendChild(h("div", "t-none", "No count stored for this day"));
+      else tip.appendChild(tooltipRow("", "Followers", fmt.format(p.followers), "followers"));
+    },
+    empty: "No follower counts stored.",
   });
 }
 

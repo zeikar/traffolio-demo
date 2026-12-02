@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { GrowthFile, IndexFile, MonthFile, ReferrerMonthFile, ReleasesFile, StatusFile } from "../types.js";
+import type { AccountFile, GrowthFile, IndexFile, MonthFile, ReferrerMonthFile, ReleasesFile, StatusFile } from "../types.js";
 import { stableStringify } from "./json.js";
 
 function isNotFound(err: unknown): boolean {
@@ -22,6 +22,8 @@ export interface Store {
   writeReferrerMonth(file: ReferrerMonthFile): Promise<boolean>;
   readReleases(repoId: number | string): Promise<ReleasesFile | undefined>;
   writeReleases(file: ReleasesFile): Promise<boolean>;
+  readAccount(): Promise<AccountFile | undefined>;
+  writeAccount(file: AccountFile): Promise<boolean>;
   readTextFile(relPath: string): Promise<string | undefined>;
   writeTextFile(relPath: string, text: string): Promise<boolean>;
 }
@@ -98,6 +100,8 @@ export function createStore(rootDir: string): Store {
       writeIfChanged(`data/referrers/${file.repositoryId}/${file.month}.json`, stableStringify(file)),
     readReleases: (repoId) => readJson<ReleasesFile>(`data/releases/${repoId}.json`),
     writeReleases: (file) => writeIfChanged(`data/releases/${file.repositoryId}.json`, stableStringify(file)),
+    readAccount: () => readJson<AccountFile>("data/account.json"),
+    writeAccount: (file) => writeIfChanged("data/account.json", stableStringify(file)),
     readTextFile: readText,
     writeTextFile: writeIfChanged,
   };

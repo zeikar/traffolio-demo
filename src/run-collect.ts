@@ -16,6 +16,7 @@ import { renderOutputs } from "./reporter/outputs.js";
 import { MarkerError, assertMarkers, replaceSection } from "./reporter/readme.js";
 import { renderSummary, repoErrorLabel } from "./reporter/summary.js";
 import type { RepoErrorEntry, SummaryCounts, SummaryInput } from "./reporter/summary.js";
+import { withFollowerSnapshot } from "./storage/extras-merge.js";
 import { updateIndex, updateStatus } from "./storage/index-status.js";
 import type { RepoResult } from "./storage/index-status.js";
 import { upsertDays } from "./storage/merge.js";
@@ -184,7 +185,10 @@ async function collect(
 
   const token = await fatalOnError("missing_token", () => checkTrafficToken(env));
   const client = createGitHubClient({ token, fetch, sleep, now });
-  await fatalOnError("user_lookup", () => getAuthenticatedUser(client));
+  const user = await fatalOnError("user_lookup", () => getAuthenticatedUser(client));
+  if (decision.mode === "private" && user.followers === undefined) {
+    log("GET /user returned no follower count; followers are not recorded in this run.");
+  }
   const repos = await fatalOnError("repo_listing", () => listOwnedRepositories(client));
   const selection = selectRepositories(repos, config, decision.selfRepoId);
   log(`Discovered ${repos.length} owned repositories; selected ${selection.selected.length}.`);
@@ -216,6 +220,7 @@ async function collect(
     selection,
     outcomes,
     extras.files,
+    user.followers,
     runDate,
     decision.mode,
   );
@@ -287,6 +292,7 @@ async function writeResults(
   selection: { selected: RepoMeta[]; excluded: ExcludedRepo[] },
   outcomes: RepoOutcome[],
   extras: ExtrasFiles,
+  followers: number | undefined,
   runDate: string,
   mode: CollectMode,
 ): Promise<{ commit: boolean; dataThroughDate: string | null }> {
@@ -306,7 +312,19 @@ async function writeResults(
     touchedMonths.push(...merged.filter((file) => months.has(file.month)));
   }
 
-  const outputs = await renderOutputs({ store, index, status, monthFilesByRepo, computed: extras, sampleLabel: false });
+  // Public mode publishes the selected repositories only, so account data is neither stored nor shown.
+  let account = mode === "private" ? await store.readAccount() : undefined;
+  if (mode === "private" && followers !== undefined) account = withFollowerSnapshot(account, runDate, followers);
+
+  const outputs = await renderOutputs({
+    store,
+    index,
+    status,
+    monthFilesByRepo,
+    computed: extras,
+    account,
+    sampleLabel: false,
+  });
   const nextReadme = replaceSection(readme, outputs.section);
 
   const changed: boolean[] = [];
@@ -318,5 +336,6 @@ async function writeResults(
   );
   for (const [path, text] of outputs.files) changed.push(await store.writeTextFile(path, text));
   changed.push(...(await writeExtras(store, extras)));
+  if (account) changed.push(await store.writeAccount(account));
   return { commit: changed.includes(true), dataThroughDate: status.dataThroughDate };
 }

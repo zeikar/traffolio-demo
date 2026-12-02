@@ -46,7 +46,14 @@ describe("parseNextLink", () => {
 describe("getAuthenticatedUser", () => {
   it("returns login and id", async () => {
     const { client } = setup(() => json(fixture("user")));
-    expect(await getAuthenticatedUser(client)).toEqual({ login: "octo-sample", id: 5000001 });
+    expect(await getAuthenticatedUser(client)).toEqual({ login: "octo-sample", id: 5000001, followers: 128 });
+  });
+
+  it("tolerates a missing or malformed follower count", async () => {
+    for (const followers of [undefined, null, "128", -1, 1.5]) {
+      const { client } = setup(() => json({ login: "octo-sample", id: 5000001, followers }));
+      expect(await getAuthenticatedUser(client)).toEqual({ login: "octo-sample", id: 5000001, followers: undefined });
+    }
   });
 });
 

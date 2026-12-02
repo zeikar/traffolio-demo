@@ -345,4 +345,33 @@ function releaseDaily(rel, range) {
     return { date: d, downloads: null, from: null, days: 0, clamped: false, covered: dates.length > 1 && d > dates[0] && d <= dates[dates.length - 1] };
   });
 }
+
+// ---- followers (data/account.json) ----------------------------------------
+// One count per run date. Run dates are later than the traffic data-through
+// date, so follower periods end at the newest count.
+
+/**
+ * Newest count and its change since the newest count from before the period
+ * (mirrors src/reporter/followers.ts), or since the first one when none is that
+ * early; since names the date used, null with a single count.
+ */
+function followerSummary(followers, period) {
+  const dates = Object.keys(followers).sort();
+  if (!dates.length) return null;
+  const date = dates[dates.length - 1];
+  const start = periodStart(period, date);
+  const base = (start === null ? null : before(dates, start)) || dates[0];
+  return { date: date, count: followers[date], change: followers[date] - followers[base], since: base === date ? null : base };
+}
+
+/** Daily points ending at the newest count, starting no earlier than the first; null on days without a count. */
+function followerSeries(followers, period) {
+  const dates = Object.keys(followers).sort();
+  if (!dates.length) return [];
+  const last = dates[dates.length - 1];
+  const start = periodStart(period, last);
+  return enumerateDates(start === null || start < dates[0] ? dates[0] : start, last).map(function (d) {
+    return { date: d, followers: d in followers ? followers[d] : null };
+  });
+}
 `;

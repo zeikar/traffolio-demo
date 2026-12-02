@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { CLIENT_LOGIC } from "../src/dashboard/client-logic.js";
 import { type DashboardData, type DashboardInput, renderDashboardHtml, toDashboardData } from "../src/dashboard/html.js";
+import { followersLine } from "../src/reporter/followers.js";
 import { topReferrers } from "../src/reporter/referrers.js";
 import { loadDemoInput } from "./dashboard-demo.js";
 
@@ -17,13 +18,15 @@ interface Logic {
   starSeries(repos: Partial<Repo>[], range: Range): { date: string; total: number; added: number }[];
   latestReferrers(repos: Partial<Repo>[]): { date: string; repos: number; referrers: Entry[]; paths: Entry[] } | null;
   releaseEnd(repos: Partial<Repo>[]): string | null;
+  followerSummary(followers: Record<string, number>, period: string): { date: string; count: number; change: number; since: string | null } | null;
+  followerSeries(followers: Record<string, number>, period: string): { date: string; followers: number | null }[];
   releaseDownloads(rel: NonNullable<Repo["releases"]>, period: string, relEnd: string): Downloads;
   releaseDaily(rel: NonNullable<Repo["releases"]>, range: Range): DailyPoint[];
   releaseCoverage(latest: string, start: string | null, relEnd: string): "current" | "stale" | "missing";
 }
 
 const logic = new Function(
-  `${CLIENT_LOGIC}\nreturn { periodStart, growthAdded, starRange, starSeries, latestReferrers, releaseEnd, releaseDownloads, releaseDaily, releaseCoverage };`,
+  `${CLIENT_LOGIC}\nreturn { periodStart, growthAdded, starRange, starSeries, latestReferrers, releaseEnd, releaseDownloads, releaseDaily, releaseCoverage, followerSummary, followerSeries };`,
 )() as Logic;
 
 const end = "2026-10-25";
@@ -280,5 +283,42 @@ describe("release downloads", () => {
     expect(series[0]).toMatchObject({ downloads: null, covered: false });
     expect(series[1]).toMatchObject({ downloads: 3, days: 1, clamped: true });
     expect(logic.releaseDaily(rel, null)).toEqual([]);
+  });
+});
+
+describe("followers", () => {
+  const followers = { "2026-11-01": 33, "2026-11-03": 30, "2026-12-01": 35, "2026-12-02": 36 };
+
+  it("is null without stored counts", () => {
+    expect(toDashboardData({ ...demo, account: undefined }).followers).toBeNull();
+    expect(logic.followerSummary({}, "30d")).toBeNull();
+    expect(logic.followerSeries({}, "30d")).toEqual([]);
+  });
+
+  it("measures the change from the newest count before the period, else the first", () => {
+    const summary = (period: string) => logic.followerSummary(followers, period);
+    expect(summary("7d")).toEqual({ date: "2026-12-02", count: 36, change: 6, since: "2026-11-03" });
+    expect(summary("30d")).toEqual({ date: "2026-12-02", count: 36, change: 3, since: "2026-11-01" });
+    expect(summary("90d")).toEqual(summary("all"));
+    expect(summary("all")!.since).toBe("2026-11-01");
+    expect(logic.followerSummary({ "2026-12-02": 0 }, "30d")).toEqual({ date: "2026-12-02", count: 0, change: 0, since: null });
+  });
+
+  it("agrees with the README line over 30 days", () => {
+    for (const f of [followers, demo.account!.followers]) {
+      const s = logic.followerSummary(f, "30d")!;
+      expect(followersLine({ schemaVersion: 1, followers: f })).toBe(
+        `Followers: ${s.count} as of ${s.date} (+${s.change} since ${s.since})`,
+      );
+    }
+  });
+
+  it("starts the series at the first count and leaves days without one null", () => {
+    const all = logic.followerSeries(followers, "all");
+    expect(all[0]).toEqual({ date: "2026-11-01", followers: 33 });
+    expect(all[1]).toEqual({ date: "2026-11-02", followers: null });
+    expect(all).toHaveLength(32);
+    expect(logic.followerSeries(followers, "90d")).toEqual(all);
+    expect(logic.followerSeries(followers, "7d").map((p) => p.followers)).toEqual([null, null, null, null, null, 35, 36]);
   });
 });

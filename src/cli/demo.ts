@@ -25,6 +25,7 @@ async function main(): Promise<void> {
     status,
     monthFilesByRepo,
     computed: { growth: [], referrers: [], releases: [] },
+    account: await demo.readAccount(),
     sampleLabel: true,
   });
 

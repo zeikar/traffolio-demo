@@ -45,7 +45,12 @@ const SelfRepo = z.object({
   is_template: z.boolean(),
 });
 
-const User = z.object({ login: z.string(), id: z.number() });
+// A missing or malformed follower count must not stop the run (a failed user lookup is fatal).
+const User = z.object({
+  login: z.string(),
+  id: z.number(),
+  followers: z.number().int().nonnegative().optional().catch(undefined),
+});
 
 const TrafficPointSchema = z.object({ timestamp: z.string(), count: z.number(), uniques: z.number() });
 
@@ -74,7 +79,7 @@ export function parseNextLink(linkHeader: string | null): string | null {
   return null;
 }
 
-export async function getAuthenticatedUser(client: GitHubClient): Promise<{ login: string; id: number }> {
+export async function getAuthenticatedUser(client: GitHubClient): Promise<z.infer<typeof User>> {
   const res = await client.get("/user");
   return parseBody(User, res.body, "/user");
 }

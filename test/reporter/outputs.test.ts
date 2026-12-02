@@ -12,7 +12,7 @@ async function demoInput(referrers: ReferrerMonthFile[] = []): Promise<OutputsIn
   const status = (await store.readStatus())!;
   const monthFilesByRepo: Record<string, MonthFile[]> = {};
   for (const id of Object.keys(index.repositories)) monthFilesByRepo[id] = await store.readMonthFiles(id);
-  return { store, index, status, monthFilesByRepo, computed: { growth: [], referrers, releases: [] }, sampleLabel: true };
+  return { store, index, status, monthFilesByRepo, computed: { growth: [], referrers, releases: [] }, account: await store.readAccount(), sampleLabel: true };
 }
 
 describe("renderOutputs", () => {
@@ -86,6 +86,12 @@ describe("renderOutputs", () => {
     expect(section).toContain("](assets/sparklines/100001.svg)");
     expect(section).toContain("](assets/views.svg)");
     expect(section).toContain("](repos/100001.md)");
+  });
+
+  it("adds the followers line only with account data", async () => {
+    const input = await demoInput();
+    expect((await renderOutputs(input)).section).toContain("\nFollowers: 128 as of 2026-10-27 (+");
+    expect((await renderOutputs({ ...input, account: undefined })).section).not.toContain("Followers");
   });
 
   it("is deterministic", async () => {

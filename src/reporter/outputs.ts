@@ -1,7 +1,8 @@
 import type { ExtrasFiles } from "../collect-extras.js";
 import type { Store } from "../storage/store.js";
-import type { IndexFile, MonthFile, StatusFile } from "../types.js";
+import type { AccountFile, IndexFile, MonthFile, StatusFile } from "../types.js";
 import { buildDashboardModel, daysFromMonthFiles, isIncomplete } from "./aggregate.js";
+import { followersLine } from "./followers.js";
 import { renderSection } from "./readme.js";
 import { buildRepoPageModel, loadRepoExtras, totalStarSeries } from "./repo-model.js";
 import { renderRepoPage } from "./repo-page.js";
@@ -23,6 +24,8 @@ export interface OutputsInput {
   monthFilesByRepo: Record<string, MonthFile[]>;
   /** This run's extras files; they win over the stored ones. */
   computed: ExtrasFiles;
+  /** Undefined: no followers line (nothing stored, or public mode). */
+  account: AccountFile | undefined;
   sampleLabel: boolean;
 }
 
@@ -38,7 +41,7 @@ export interface Outputs {
  * and link their files identically. Read-only: the caller decides where, and whether, to write.
  */
 export async function renderOutputs(input: OutputsInput): Promise<Outputs> {
-  const { store, index, status, monthFilesByRepo, computed, sampleLabel } = input;
+  const { store, index, status, monthFilesByRepo, computed, account, sampleLabel } = input;
   const model = buildDashboardModel(index, status, monthFilesByRepo);
   const topReferrers = await readTopReferrers(store, index, computed.referrers);
   const sparklinePath = (id: string): string => `assets/sparklines/${id}.svg`;
@@ -82,6 +85,7 @@ export async function renderOutputs(input: OutputsInput): Promise<Outputs> {
     sparklinePath,
     repoPagePath,
     sampleLabel,
+    followersLine: followersLine(account),
     topReferrers,
   });
   // The views and clones charts span the same 30 days as the table's 30d column.

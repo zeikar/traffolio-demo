@@ -21,6 +21,8 @@ export interface RenderOptions {
   /** Link target of a row's repository page, by repo id. */
   repoPagePath: (id: string) => string;
   sampleLabel: boolean;
+  /** Omitted or null: no followers line. */
+  followersLine?: string | null;
   /** Omitted or null: no referrer table. */
   topReferrers?: TopReferrers | null;
 }
@@ -130,6 +132,8 @@ export function renderSection(model: DashboardModel, opts: RenderOptions): strin
       "",
     );
   }
+
+  if (opts.followersLine) out.push(opts.followersLine, "");
 
   const rows = model.rows;
   if (rows.length > 0) {

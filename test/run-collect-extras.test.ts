@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCollect } from "../src/run-collect.js";
 import type { CollectResult } from "../src/run-collect.js";
-import type { GrowthFile, ReferrerMonthFile, ReleasesFile, StatusFile } from "../src/types.js";
+import type { AccountFile, GrowthFile, ReferrerMonthFile, ReleasesFile, StatusFile } from "../src/types.js";
 
 // Star/fork history, referrer snapshots and release downloads (docs/data.md, docs/security.md failure table).
 
@@ -168,6 +168,38 @@ async function seed(): Promise<Tree> {
   return snapshot();
 }
 
+describe("followers", () => {
+  const user = (followers?: number): Routes => ({ "/user": () => json({ login: "octo-sample", id: 5000001, followers }) });
+
+  it("stores one count per run date, without any request beyond GET /user", async () => {
+    const before = await seed();
+    expect(await readJson<AccountFile>("data/account.json")).toEqual({ schemaVersion: 1, followers: { "2026-10-27": 128 } });
+    expect(before["README.md"]).toContain("\nFollowers: 128 as of 2026-10-27\n");
+
+    const r = await run({ now: DAY2, routes: user(127) });
+    expect(r.requested.filter((p) => p.startsWith("/user") && p !== "/user/repos")).toEqual(["/user"]);
+    expect((await readJson<AccountFile>("data/account.json")).followers).toEqual({ "2026-10-27": 128, "2026-10-28": 127 });
+    expect((await snapshot())["README.md"]).toContain("\nFollowers: 127 as of 2026-10-28 (-1 since 2026-10-27)\n");
+  });
+
+  it("keeps the stored history and the run's outcome when GET /user has no count", async () => {
+    const before = await seed();
+    const r = await run({ now: DAY2, routes: user() });
+    expect(r.result.outcome).toBe("ok");
+    expect(r.lines).toContain("GET /user returned no follower count; followers are not recorded in this run.");
+    const after = await snapshot();
+    expect(after["data/account.json"]).toBe(before["data/account.json"]);
+    expect(after["README.md"]).toContain("Followers: 128 as of 2026-10-27");
+  });
+
+  it("writes no file when there has never been a count", async () => {
+    await run({ routes: user() });
+    const tree = await snapshot();
+    expect(tree["data/account.json"]).toBeUndefined();
+    expect(tree["README.md"]).not.toContain("Followers");
+  });
+});
+
 describe("extras happy path", () => {
   it("writes growth, referrers and releases for selected repos only; same-day rerun commits nothing", async () => {
     const before = await seed();
@@ -282,6 +314,7 @@ describe("extras happy path", () => {
     expect(r.result).toMatchObject({ exitCode: 0, commit: true });
     expect(changedPaths(before, await snapshot())).toEqual([
       "README.md",
+      "data/account.json",
       "data/referrers/100001/2026-10.json",
       "data/referrers/100002/2026-10.json",
       "data/referrers/100003/2026-10.json",

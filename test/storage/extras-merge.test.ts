@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withReferrerSnapshot, withReleaseSnapshot } from "../../src/storage/extras-merge.js";
+import { withFollowerSnapshot, withReferrerSnapshot, withReleaseSnapshot } from "../../src/storage/extras-merge.js";
 import type { ReferrerMonthFile, ReleasesFile } from "../../src/types.js";
 
 const snap = (count: number) => ({ referrers: [{ referrer: "github.com", count, uniques: 1 }], paths: [] });
@@ -53,5 +53,14 @@ describe("withReleaseSnapshot", () => {
       },
       snapshots: { "2026-10-26": { "1": 10, "2": 5 }, "2026-10-27": { "2": 8 } },
     });
+  });
+});
+
+describe("withFollowerSnapshot", () => {
+  it("creates the file, keeps other dates and overwrites the same run date", () => {
+    const first = withFollowerSnapshot(undefined, "2026-10-26", 34);
+    expect(first).toEqual({ schemaVersion: 1, followers: { "2026-10-26": 34 } });
+    const second = withFollowerSnapshot(first, "2026-10-27", 35);
+    expect(withFollowerSnapshot(second, "2026-10-27", 0).followers).toEqual({ "2026-10-26": 34, "2026-10-27": 0 });
   });
 });

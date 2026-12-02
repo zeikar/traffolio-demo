@@ -33,7 +33,7 @@ For fine-grained tokens, GitHub's REST docs list **Administration: Read** as the
 
 | API | Token | Permission | Purpose |
 |---|---|---|---|
-| `GET /user` | `TRAFFIC_TOKEN` | none | Identify the token owner |
+| `GET /user` | `TRAFFIC_TOKEN` | none | Check the token and read the account's follower count (a number only) |
 | `GET /user/repos?affiliation=owner` | `TRAFFIC_TOKEN` | Metadata: Read | List repositories you own (paginated) |
 | `GET /repos/{owner}/{repo}/traffic/views?per=day` | `TRAFFIC_TOKEN` | Administration: Read | Daily views |
 | `GET /repos/{owner}/{repo}/traffic/clones?per=day` | `TRAFFIC_TOKEN` | Administration: Read | Daily clones |

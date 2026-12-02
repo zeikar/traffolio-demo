@@ -46,6 +46,8 @@ const publicSelf = (repos: RepoListItem[]) => repos.map((r) => (r.id === 100008 
 
 interface RunOptions {
   self?: string;
+  /** Body of GET /user. */
+  user?: string;
   transformRepos?: (repos: RepoListItem[]) => RepoListItem[];
   /** Name of a repository whose traffic requests fail with 500. */
   failTrafficOf?: string;
@@ -75,11 +77,11 @@ afterEach(async () => {
 });
 
 async function run(options: RunOptions = {}): Promise<Run> {
-  const { self = "self-repo-public", transformRepos = publicSelf, failTrafficOf } = options;
+  const { self = "self-repo-public", user = fixtureText("user"), transformRepos = publicSelf, failTrafficOf } = options;
   const fetch = vi.fn<typeof globalThis.fetch>(async (input) => {
     const url = new URL(String(input));
     if (url.pathname === SELF_PATH) return json(fixtureText(self));
-    if (url.pathname === "/user") return json(fixtureText("user"));
+    if (url.pathname === "/user") return json(user);
     if (url.pathname === "/user/repos") {
       const page = url.searchParams.get("page") === "2" ? 2 : 1;
       const repos = transformRepos(JSON.parse(fixtureText(`user-repos-page-${page}`)) as RepoListItem[]);
@@ -164,6 +166,20 @@ describe("public repository with public_mode: true", () => {
     const again = await run();
     expect(again.result).toEqual({ exitCode: 0, outcome: "ok", commit: false, dataThroughDate: "2026-10-25" });
     expect(await snapshot()).toEqual(before);
+  });
+
+  it("neither stores nor shows followers, even with a file from a private past", async () => {
+    await run();
+    expect((await snapshot())["data/account.json"]).toBeUndefined();
+
+    const stored = JSON.stringify({ schemaVersion: 1, followers: { "2026-10-01": 120 } });
+    await writeFile(join(root, "data/account.json"), stored);
+    const withoutCount = await run({ user: JSON.stringify({ login: "octo-sample", id: 5000001 }) });
+    const r = await run();
+    expect(withoutCount.lines.join("\n")).not.toMatch(/follower/i);
+    const { "data/account.json": account, ...rest } = await snapshot();
+    expect(account).toBe(stored);
+    for (const text of [...r.lines, r.summary, ...Object.values(rest)]) expect(text).not.toMatch(/followers/i);
   });
 
   it("include_private: true -> fatal config error before any collection, nothing written", async () => {

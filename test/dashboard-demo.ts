@@ -24,5 +24,5 @@ export async function loadDemoInput(): Promise<DashboardInput> {
     const rel = await store.readReleases(id);
     if (rel) releases[id] = rel;
   }
-  return { index, status, days, growth, referrers, releases, source: "/somewhere/data" };
+  return { index, status, days, growth, referrers, releases, account: await store.readAccount(), source: "/somewhere/data" };
 }

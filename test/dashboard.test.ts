@@ -103,6 +103,13 @@ describe("renderDashboardHtml", () => {
     expect(renderDashboardHtml(demo)).toContain("Generated locally");
   });
 
+  it("has every element the client script looks up by a literal id", () => {
+    const html = renderDashboardHtml(demo);
+    const ids = [...CLIENT_SCRIPT.matchAll(/byId\("([^"]+)"\)/g)].map((m) => m[1]!);
+    expect(ids).toContain("followers-panel");
+    for (const id of ids) expect(html).toContain(`id="${id}"`);
+  });
+
   it("client script avoids sequences that would end the script element", () => {
     expect(CLIENT_SCRIPT.toLowerCase()).not.toContain("</script");
     expect(CLIENT_SCRIPT).not.toContain("<!--");
@@ -216,6 +223,7 @@ describe("runDashboard", () => {
     for (const name of ["octo-sample/sample-cli", "octo-sample/sample-web", "octo-sample/Sample-Docs"]) {
       expect(html).toContain(name);
     }
+    expect((JSON.parse(embeddedJson(html)) as DashboardData).followers).toEqual(demo.account!.followers);
     expect(logs).toContain(pathToFileURL(out).href);
     expect(errors).toEqual([]);
   });
@@ -233,6 +241,8 @@ describe("runDashboard", () => {
     expect(html).toContain("octo-sample/sample-cli");
     expect(html).not.toContain("Generated locally");
     expect(html).not.toContain(demoRoot);
+    // The store has follower counts; a published page doesn't carry them.
+    expect((JSON.parse(embeddedJson(html)) as DashboardData).followers).toBeNull();
   });
 
   it("--public refuses data that lists a private repository, without naming it", async () => {

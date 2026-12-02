@@ -6,6 +6,10 @@ To update an existing Traffolio repository, see [Updating Traffolio](README.md#u
 
 ## [Unreleased]
 
+### Collection
+
+- Your account's follower count is recorded once per run date in `data/account.json`, from the `GET /user` call the run already makes, and shown as a line in the README section and a panel in the local dashboard. The history starts with the first run after updating. Public mode neither records nor shows it.
+
 ### Public mode
 
 - `pages: true` publishes the dashboard to GitHub Pages on each run, from the data the run committed. It only takes effect in a public repository with `public_mode: true`; set the repository's Pages source to GitHub Actions first (see [GitHub Pages dashboard](docs/public-mode.md#github-pages-dashboard)).

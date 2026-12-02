@@ -144,3 +144,13 @@ export interface ReleasesFile {
   /** Run date YYYY-MM-DD -> release id -> cumulative downloads. */
   snapshots: Record<string, Record<string, number>>;
 }
+
+/**
+ * data/account.json — follower count of the token's account per run date (UTC).
+ * GitHub gives no follow dates, so a missed date can't be filled in later.
+ */
+export interface AccountFile {
+  schemaVersion: 1;
+  /** Run date YYYY-MM-DD -> followers at that time. */
+  followers: Record<string, number>;
+}

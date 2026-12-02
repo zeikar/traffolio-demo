@@ -85,7 +85,17 @@ export async function runDashboard(argv: string[], io: DashboardIo): Promise<num
     const rel = await store.readReleases(id);
     if (rel) releases[id] = rel;
   }
-  const html = renderDashboardHtml({ index, status, days, growth, referrers, releases, source: args.public ? null : join(rootDir, "data") });
+  const html = renderDashboardHtml({
+    index,
+    status,
+    days,
+    growth,
+    referrers,
+    releases,
+    // A published page is about the published repositories only, even if the store has account data.
+    account: args.public ? undefined : await store.readAccount(),
+    source: args.public ? null : join(rootDir, "data"),
+  });
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html, "utf8");
   io.log(pathToFileURL(out).href);
