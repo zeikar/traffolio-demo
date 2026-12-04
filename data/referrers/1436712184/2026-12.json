@@ -48,6 +48,29 @@
         }
       ],
       "referrers": []
+    },
+    "2026-12-04": {
+      "paths": [
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio",
+          "title": "Overview",
+          "uniques": 1
+        },
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio/blob/main/docs/data.md",
+          "title": "/blob/main/docs/data.md",
+          "uniques": 1
+        },
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio/blob/main/docs/operations.md",
+          "title": "/blob/main/docs/operations.md",
+          "uniques": 1
+        }
+      ],
+      "referrers": []
     }
   }
 }
