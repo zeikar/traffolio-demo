@@ -71,6 +71,35 @@
         }
       ],
       "referrers": []
+    },
+    "2026-12-05": {
+      "paths": [
+        {
+          "count": 4,
+          "path": "/zeikar/traffolio",
+          "title": "Overview",
+          "uniques": 4
+        },
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio/blob/main/docs/data.md",
+          "title": "/blob/main/docs/data.md",
+          "uniques": 1
+        },
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio/blob/main/docs/operations.md",
+          "title": "/blob/main/docs/operations.md",
+          "uniques": 1
+        }
+      ],
+      "referrers": [
+        {
+          "count": 2,
+          "referrer": "github.com",
+          "uniques": 2
+        }
+      ]
     }
   }
 }
