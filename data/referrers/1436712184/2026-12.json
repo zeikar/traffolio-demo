@@ -408,6 +408,23 @@
     "2026-12-19": {
       "paths": [],
       "referrers": []
+    },
+    "2026-12-20": {
+      "paths": [
+        {
+          "count": 1,
+          "path": "/zeikar/traffolio",
+          "title": "Overview",
+          "uniques": 1
+        }
+      ],
+      "referrers": [
+        {
+          "count": 1,
+          "referrer": "github.com",
+          "uniques": 1
+        }
+      ]
     }
   }
 }
