@@ -96,6 +96,11 @@ jobs:
         id: pages-build
         if: ${{ !cancelled() && steps.collect.outputs.pages == 'true' && steps.commit.outcome != 'failure' && steps.push.outcome != 'failure' }}
         run: node dist/cli/dashboard.js --public --out "$RUNNER_TEMP/pages/index.html"
+        # Optional Actions variables (docs/public-mode.md); a copy of the template starts without them.
+        env:
+          GA_ID: ${{ vars.GA_ID }}
+          CREDIT_NAME: ${{ vars.CREDIT_NAME }}
+          CREDIT_URL: ${{ vars.CREDIT_URL }}
 
       - name: Upload the public dashboard
         id: pages-upload

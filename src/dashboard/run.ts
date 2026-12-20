@@ -5,12 +5,37 @@ import { listsPrivateRepository } from "../collector/public-mode.js";
 import { type DayMap, daysFromMonthFiles } from "../reporter/aggregate.js";
 import { createStore } from "../storage/store.js";
 import type { GrowthFile, ReferrerMonthFile, ReleasesFile } from "../types.js";
-import { renderDashboardHtml } from "./html.js";
+import { type PublishOptions, renderDashboardHtml } from "./html.js";
 
 export interface DashboardIo {
   cwd: string;
   log: (line: string) => void;
   error: (line: string) => void;
+  /** Read for --public only: GA_ID, CREDIT_NAME, CREDIT_URL. */
+  env?: Readonly<Record<string, string | undefined>>;
+}
+
+/**
+ * Opt-in extras for the published page, from the GA_ID, CREDIT_NAME and
+ * CREDIT_URL Actions variables (empty when unset; template copies don't
+ * inherit variables). Returns an error message for a malformed value.
+ */
+export function publishOptions(env: Readonly<Record<string, string | undefined>>): PublishOptions | string {
+  const value = (key: string): string | undefined => env[key]?.trim() || undefined;
+  const options: PublishOptions = {};
+  const gaId = value("GA_ID");
+  if (gaId !== undefined) {
+    if (!/^G-[A-Z0-9]{4,20}$/.test(gaId)) return "GA_ID must be a GA4 measurement ID like G-XXXXXXXXXX";
+    options.gaId = gaId;
+  }
+  const name = value("CREDIT_NAME");
+  const url = value("CREDIT_URL");
+  if ((name === undefined) !== (url === undefined)) return "set both CREDIT_NAME and CREDIT_URL, or neither";
+  if (name !== undefined && url !== undefined) {
+    if (!/^https?:\/\/[^\s]+$/.test(url) || !URL.canParse(url)) return "CREDIT_URL must be an http(s) URL";
+    options.credit = { name, url };
+  }
+  return options;
 }
 
 const USAGE = "usage: node dist/cli/dashboard.js [--data <rootDir>] [--out <file>] [--public]";
@@ -71,6 +96,11 @@ export async function runDashboard(argv: string[], io: DashboardIo): Promise<num
     io.error("refusing a public dashboard: data/index.json lists a private repository");
     return 1;
   }
+  const publish = args.public ? publishOptions(io.env ?? {}) : undefined;
+  if (typeof publish === "string") {
+    io.error(publish);
+    return 1;
+  }
 
   const days: Record<string, DayMap> = {};
   const growth: Record<string, GrowthFile> = {};
@@ -95,6 +125,7 @@ export async function runDashboard(argv: string[], io: DashboardIo): Promise<num
     // A published page is about the published repositories only, even if the store has account data.
     account: args.public ? undefined : await store.readAccount(),
     source: args.public ? null : join(rootDir, "data"),
+    publish,
   });
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html, "utf8");

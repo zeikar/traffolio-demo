@@ -30,6 +30,15 @@ export interface DashboardInput {
   releases: Record<string, ReleasesFile>;
   /** Undefined: no followers panel. */
   account: AccountFile | undefined;
+  /** Opt-in extras for a published page (source null); a local page ignores them. */
+  publish?: PublishOptions;
+}
+
+export interface PublishOptions {
+  /** GA4 measurement ID, already validated; loads Google Analytics on the published page. */
+  gaId?: string;
+  /** A "Made by" link in the footer. */
+  credit?: { name: string; url: string };
 }
 
 /** [views, uniqueViews, clones, uniqueCloners] */
@@ -147,15 +156,47 @@ function scriptSafeJson(value: unknown): string {
 
 const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("base64");
 
-// Hash-pinned CSP: the page can't load anything or run any script but ours,
-// even if escaping ever failed.
-const CSP = [
-  "default-src 'none'",
-  `script-src 'sha256-${sha256(CLIENT_SCRIPT)}'`,
-  `style-src 'sha256-${sha256(STYLES)}'`,
-  "base-uri 'none'",
-  "form-action 'none'",
-].join("; ");
+/**
+ * Loads gtag.js only over https, so opening a downloaded copy or a local
+ * preview sends nothing. A browser with localStorage ga_internal "1" is tagged
+ * for GA's internal-traffic filter. The ID is validated to G-[A-Z0-9]+.
+ */
+function gaScript(gaId: string): string {
+  // Re-checked here: the ID lands in a script whose hash the CSP then trusts.
+  if (!/^G-[A-Z0-9]+$/.test(gaId)) throw new Error(`invalid GA4 measurement ID: ${gaId}`);
+  return (
+    `(function(){if(location.protocol!=="https:")return;` +
+    `var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${gaId}";document.head.appendChild(s);` +
+    `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());` +
+    `var internal=false;try{internal=localStorage.getItem("ga_internal")==="1";}catch(e){}` +
+    `gtag("config","${gaId}",internal?{traffic_type:"internal"}:{});})();`
+  );
+}
+
+/**
+ * Hash-pinned CSP: the page can't load anything or run any script but ours,
+ * even if escaping ever failed. Only a published page with a GA ID also
+ * allows Google Analytics' script and beacons.
+ */
+function csp(ga: string | null): string {
+  const scripts = [`'sha256-${sha256(CLIENT_SCRIPT)}'`];
+  const directives = ["default-src 'none'"];
+  if (ga !== null) {
+    scripts.push(`'sha256-${sha256(ga)}'`, "https://*.googletagmanager.com");
+    directives.push(
+      // Google's tag CSP guide for Analytics without Ads features.
+      "connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://*.googletagmanager.com",
+      "img-src https://*.google-analytics.com https://*.googletagmanager.com",
+    );
+  }
+  return [
+    ...directives,
+    `script-src ${scripts.join(" ")}`,
+    `style-src 'sha256-${sha256(STYLES)}'`,
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+}
 
 const LOCAL_NOTE =
   '<p class="note">Generated locally from <code id="source"></code> &middot; contains private traffic data &mdash; don&rsquo;t commit or publish this file.</p>';
@@ -203,16 +244,22 @@ function headMeta(input: DashboardInput): string {
  * always yields the same bytes.
  */
 export function renderDashboardHtml(input: DashboardInput): string {
+  const publish = input.source === null ? (input.publish ?? {}) : {};
+  const ga = publish.gaId === undefined ? null : gaScript(publish.gaId);
+  const credit =
+    publish.credit === undefined
+      ? ""
+      : `<br>Made by <a href="${escapeHtml(publish.credit.url)}">${escapeHtml(publish.credit.name)}</a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta http-equiv="Content-Security-Policy" content="${csp(ga)}">
 ${headMeta(input)}
 <style>${STYLES}</style>
-</head>
+${ga === null ? "" : `<script>${ga}</script>\n`}</head>
 <body>
 <main>
 <header class="top">
@@ -281,7 +328,7 @@ ${input.source === null ? PUBLISHED_NOTE : LOCAL_NOTE}
 </div>
 <p class="foot"><span class="mark">*</span> Includes days with no stored data, or where some repositories have none; the sum covers only the data we have. &mdash; means no stored data for the period. Select a row to see its daily charts.</p>
 </section>
-<footer>All dates and windows are UTC. Views and clones are event counts, not unique users.</footer>
+<footer>All dates and windows are UTC. Views and clones are event counts, not unique users.${credit}</footer>
 </main>
 <script type="application/json" id="data">${scriptSafeJson(toDashboardData(input))}</script>
 <script>${CLIENT_SCRIPT}</script>

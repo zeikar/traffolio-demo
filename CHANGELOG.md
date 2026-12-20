@@ -15,6 +15,7 @@ To update an existing Traffolio repository, see [Updating Traffolio](README.md#u
 
 - `pages: true` publishes the dashboard to GitHub Pages on each run, from the data the run committed. It only takes effect in a public repository with `public_mode: true`; set the repository's Pages source to GitHub Actions first (see [GitHub Pages dashboard](docs/public-mode.md#github-pages-dashboard)).
 - `npm run dashboard -- --public` builds that page locally: no local path in the header, and it refuses data that lists a private repository.
+- Optional `GA_ID`, `CREDIT_NAME` and `CREDIT_URL` repository variables add Google Analytics and a `Made by` footer link to the published page; its Content Security Policy widens only when `GA_ID` is set. A local dashboard ignores them (see [Analytics and a credit line](docs/public-mode.md#analytics-and-a-credit-line)).
 - The published page has a title, a search description and link-preview tags naming its tracked repository (or the account, when it tracks several), and links back to Traffolio. A local dashboard keeps its plain title.
 
 ### Output

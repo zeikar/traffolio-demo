@@ -13,7 +13,7 @@ import {
   renderDashboardHtml,
   toDashboardData,
 } from "../src/dashboard/html.js";
-import { runDashboard } from "../src/dashboard/run.js";
+import { publishOptions, runDashboard } from "../src/dashboard/run.js";
 import { periodTotals, sumPeriod } from "../src/reporter/aggregate.js";
 import { demoRoot, loadDemoInput } from "./dashboard-demo.js";
 
@@ -125,6 +125,31 @@ describe("renderDashboardHtml", () => {
     expect(local).toContain("<title>Traffolio dashboard</title>");
     expect(local).not.toContain('name="description"');
     expect(local).not.toContain("og:");
+  });
+
+  it("adds Google Analytics and a credit only to a published page that asks for them", () => {
+    const publish = { gaId: "G-TEST1234", credit: { name: 'Lab "&" <Co>', url: "https://example.com/?a=1&b=2" } };
+    const sha = (text: string) => createHash("sha256").update(text, "utf8").digest("base64");
+    const scripts = (html: string) => [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1]!);
+
+    const html = renderDashboardHtml({ ...demo, source: null, publish });
+    const [ga] = scripts(html);
+    expect(ga).toContain('s.src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"');
+    expect(ga).toContain('if(location.protocol!=="https:")return;');
+    expect(ga).toContain('localStorage.getItem("ga_internal")==="1"');
+    expect(ga).toContain('gtag("config","G-TEST1234",internal?{traffic_type:"internal"}:{})');
+    expect(html).toContain(`script-src 'sha256-${sha(CLIENT_SCRIPT)}' 'sha256-${sha(ga!)}' https://*.googletagmanager.com;`);
+    expect(html).toContain("connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://*.googletagmanager.com;");
+    expect(html).toContain("img-src https://*.google-analytics.com https://*.googletagmanager.com;");
+    expect(html).toContain('Made by <a href="https://example.com/?a=1&#38;b=2">Lab &#34;&#38;&#34; &#60;Co&#62;</a></footer>');
+
+    expect(() => renderDashboardHtml({ ...demo, source: null, publish: { gaId: 'G-1";x' } })).toThrow(/invalid GA4/);
+
+    // Without the options, and on a local page even with them, nothing external and the plain CSP.
+    for (const page of [renderDashboardHtml({ ...demo, source: null }), renderDashboardHtml({ ...demo, publish })]) {
+      expect(scripts(page)).toEqual([CLIENT_SCRIPT]);
+      expect(page).not.toMatch(/google|connect-src|img-src|Made by/);
+    }
   });
 
   it("escapes a hostile repo name in the published title and meta tags", () => {
@@ -277,6 +302,37 @@ describe("runDashboard", () => {
     expect(html).not.toContain(demoRoot);
     // The store has follower counts; a published page doesn't carry them.
     expect((JSON.parse(embeddedJson(html)) as DashboardData).followers).toBeNull();
+  });
+
+  it("--public reads the optional GA_ID and CREDIT_* variables; a local build ignores them", async () => {
+    const env = { GA_ID: "G-TEST1234", CREDIT_NAME: "Lab", CREDIT_URL: "https://example.com/" };
+    const out = join(tmp, "pages", "index.html");
+    expect(await runDashboard(["--public", "--data", demoRoot, "--out", out], { ...io(tmp), env })).toBe(0);
+    const published = await readFile(out, "utf8");
+    expect(published).toContain("gtag/js?id=G-TEST1234");
+    expect(published).toContain('Made by <a href="https://example.com/">Lab</a>');
+
+    const local = join(tmp, "local.html");
+    expect(await runDashboard(["--data", demoRoot, "--out", local], { ...io(tmp), env })).toBe(0);
+    expect(await readFile(local, "utf8")).not.toMatch(/google|Made by/);
+
+    const bad = join(tmp, "bad.html");
+    expect(await runDashboard(["--public", "--data", demoRoot, "--out", bad], { ...io(tmp), env: { GA_ID: "UA-1" } })).toBe(1);
+    expect(errors).toEqual(["GA_ID must be a GA4 measurement ID like G-XXXXXXXXXX"]);
+    await expect(access(bad)).rejects.toThrow();
+  });
+
+  it("validates the publish variables, treating empty ones as unset", () => {
+    expect(publishOptions({})).toEqual({});
+    expect(publishOptions({ GA_ID: "", CREDIT_NAME: " ", CREDIT_URL: "" })).toEqual({});
+    expect(publishOptions({ GA_ID: " G-AB12CD34 " })).toEqual({ gaId: "G-AB12CD34" });
+    expect(publishOptions({ GA_ID: 'G-1";alert(1)//' })).toMatch(/^GA_ID must be/);
+    expect(publishOptions({ CREDIT_NAME: "Lab" })).toBe("set both CREDIT_NAME and CREDIT_URL, or neither");
+    expect(publishOptions({ CREDIT_URL: "https://example.com/" })).toBe("set both CREDIT_NAME and CREDIT_URL, or neither");
+    expect(publishOptions({ CREDIT_NAME: "Lab", CREDIT_URL: "javascript:alert(1)" })).toBe("CREDIT_URL must be an http(s) URL");
+    expect(publishOptions({ CREDIT_NAME: "Lab", CREDIT_URL: "https://example.com/" })).toEqual({
+      credit: { name: "Lab", url: "https://example.com/" },
+    });
   });
 
   it("--public refuses data that lists a private repository, without naming it", async () => {
