@@ -90,7 +90,7 @@ describe("renderDashboardHtml", () => {
     for (const text of ["Generated locally", "don&rsquo;t commit or publish", "/somewhere/data", 'id="source"']) {
       expect(published).not.toContain(text);
     }
-    expect(published).toContain("Published by Traffolio in public mode");
+    expect(published).toContain('Published by <a href="https://github.com/zeikar/traffolio">Traffolio</a> in public mode');
     const parsed = JSON.parse(embeddedJson(published)) as DashboardData;
     expect(parsed.source).toBeNull();
     expect(Object.keys(parsed.repos)).toEqual(Object.keys(toDashboardData(demo).repos));
@@ -101,6 +101,40 @@ describe("renderDashboardHtml", () => {
     expect(published).toContain(`<script>${CLIENT_SCRIPT}</script>`);
 
     expect(renderDashboardHtml(demo)).toContain("Generated locally");
+  });
+
+  it("gives a published page a title, description and link preview naming its repositories", () => {
+    const published = renderDashboardHtml({ ...demo, source: null });
+    expect(published).toContain("<title>octo-sample&#39;s repositories GitHub traffic history · Traffolio</title>");
+    expect(published).toMatch(/<meta name="description" content="Daily GitHub views and clones of octo-sample&#39;s repositories, /);
+    expect(published).toContain('<meta property="og:image" content="https://raw.githubusercontent.com/zeikar/traffolio/main/docs/social-preview.png">');
+
+    // Entries the index keeps as excluded or missing don't count.
+    const index = structuredClone(demo.index);
+    index.repositories["100002"]!.tracking = "missing";
+    index.repositories["100003"]!.tracking = "excluded:fork";
+    const single = renderDashboardHtml({ ...demo, index, source: null });
+    expect(single).toContain("<title>octo-sample/sample-cli GitHub traffic history · Traffolio</title>");
+
+    index.repositories["100001"]!.tracking = "missing";
+    const none = renderDashboardHtml({ ...demo, index, source: null });
+    expect(none).toContain("<title>GitHub traffic history · Traffolio</title>");
+    expect(none).toContain('content="Daily GitHub views and clones, kept past');
+
+    const local = renderDashboardHtml(demo);
+    expect(local).toContain("<title>Traffolio dashboard</title>");
+    expect(local).not.toContain('name="description"');
+    expect(local).not.toContain("og:");
+  });
+
+  it("escapes a hostile repo name in the published title and meta tags", () => {
+    const payload = '"><img src=x onerror=alert(1)>&';
+    const index = structuredClone(demo.index);
+    for (const id of ["100002", "100003"]) delete index.repositories[id];
+    index.repositories["100001"]!.fullName = `octo/${payload}`;
+    const html = renderDashboardHtml({ ...demo, index, source: null });
+    expect(html).not.toContain("<img");
+    expect(html).toContain("<title>octo/&#34;&#62;&#60;img src=x onerror=alert(1)&#62;&#38; GitHub traffic history");
   });
 
   it("has every element the client script looks up by a literal id", () => {

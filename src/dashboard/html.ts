@@ -159,8 +159,43 @@ const CSP = [
 
 const LOCAL_NOTE =
   '<p class="note">Generated locally from <code id="source"></code> &middot; contains private traffic data &mdash; don&rsquo;t commit or publish this file.</p>';
-const PUBLISHED_NOTE =
-  '<p class="note">Published by Traffolio in public mode. Every number here is public data, also stored as JSON in the publishing repository.</p>';
+const TRAFFOLIO_URL = "https://github.com/zeikar/traffolio";
+const PUBLISHED_NOTE = `<p class="note">Published by <a href="${TRAFFOLIO_URL}">Traffolio</a> in public mode. Every number here is public data, also stored as JSON in the publishing repository.</p>`;
+
+const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * Title and search/link-preview tags for a published page, so a shared link
+ * says whose traffic it shows. A local page keeps the plain title: it is
+ * never crawled or shared.
+ */
+function headMeta(input: DashboardInput): string {
+  if (input.source !== null) return "<title>Traffolio dashboard</title>";
+  // Repositories the index still lists as excluded or missing aren't on the page.
+  const names = Object.values(input.index.repositories)
+    .filter((r) => r.tracking === "tracked")
+    .map((r) => r.fullName)
+    .sort();
+  // Only the token owner's repositories are collected, so they share one owner.
+  const subject =
+    names.length === 1 ? names[0]! : names.length > 1 ? `${names[0]!.split("/")[0]}'s repositories` : null;
+  const title = escapeHtml(`${subject === null ? "" : `${subject} `}GitHub traffic history · Traffolio`);
+  const description = escapeHtml(
+    `Daily GitHub views and clones${subject === null ? "" : ` of ${subject}`}, kept past GitHub's 14-day traffic limit. ` +
+      "Collected by Traffolio, a GitHub Actions template that stores the history in your own repository.",
+  );
+  return [
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    // Absolute URL required by link previews; the page itself never loads it. Every
+    // published instance points here, so moving docs/social-preview.png breaks their previews.
+    `<meta property="og:image" content="https://raw.githubusercontent.com/zeikar/traffolio/main/docs/social-preview.png">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+  ].join("\n");
+}
 
 /**
  * Self-contained page: static shell + embedded JSON + inline client script
@@ -175,7 +210,7 @@ export function renderDashboardHtml(input: DashboardInput): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
-<title>Traffolio dashboard</title>
+${headMeta(input)}
 <style>${STYLES}</style>
 </head>
 <body>

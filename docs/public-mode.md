@@ -28,7 +28,7 @@ Replace `main` if your default branch has another name. Charts in a private Traf
 
 ## GitHub Pages dashboard
 
-With `pages: true` as well, each run also publishes the [local dashboard](../README.md#local-dashboard) to GitHub Pages, at `https://<user>.github.io/<repository>/`. The page is built from the `data/` the run has just committed, so it shows nothing the repository doesn't already publish, and it names no local path.
+With `pages: true` as well, each run also publishes the [local dashboard](../README.md#local-dashboard) to GitHub Pages, at `https://<user>.github.io/<repository>/`. The page is built from the `data/` the run has just committed, so it shows nothing the repository doesn't already publish, and it names no local path. Its title, search description and link preview name the tracked repository (or your account, when it tracks several), and it links back to Traffolio.
 
 1. Set `pages: true` in `traffolio.config.yml`, next to `public_mode: true`.
 2. In the repository's Settings → Pages, set **Build and deployment → Source** to **GitHub Actions**. Until then the `deploy-pages` job fails; a workflow can't turn Pages on by itself.
