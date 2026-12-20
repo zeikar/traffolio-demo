@@ -135,7 +135,7 @@ describe("renderDashboardHtml", () => {
     const html = renderDashboardHtml({ ...demo, source: null, publish });
     const [ga] = scripts(html);
     expect(ga).toContain('s.src="https://www.googletagmanager.com/gtag/js?id=G-TEST1234"');
-    expect(ga).toContain('if(location.protocol!=="https:")return;');
+    expect(ga).not.toContain("location.protocol");
     expect(ga).toContain('localStorage.getItem("ga_internal")==="1"');
     expect(ga).toContain('gtag("config","G-TEST1234",internal?{traffic_type:"internal"}:{})');
     expect(html).toContain(`script-src 'sha256-${sha(CLIENT_SCRIPT)}' 'sha256-${sha(ga!)}' https://*.googletagmanager.com;`);

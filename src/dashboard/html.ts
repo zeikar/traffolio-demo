@@ -157,16 +157,14 @@ function scriptSafeJson(value: unknown): string {
 const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("base64");
 
 /**
- * Loads gtag.js only over https, so opening a downloaded copy or a local
- * preview sends nothing. A browser with localStorage ga_internal "1" is tagged
+ * Loads gtag.js. A browser with localStorage ga_internal "1" is tagged
  * for GA's internal-traffic filter. The ID is validated to G-[A-Z0-9]+.
  */
 function gaScript(gaId: string): string {
   // Re-checked here: the ID lands in a script whose hash the CSP then trusts.
   if (!/^G-[A-Z0-9]+$/.test(gaId)) throw new Error(`invalid GA4 measurement ID: ${gaId}`);
   return (
-    `(function(){if(location.protocol!=="https:")return;` +
-    `var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${gaId}";document.head.appendChild(s);` +
+    `(function(){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${gaId}";document.head.appendChild(s);` +
     `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());` +
     `var internal=false;try{internal=localStorage.getItem("ga_internal")==="1";}catch(e){}` +
     `gtag("config","${gaId}",internal?{traffic_type:"internal"}:{});})();`

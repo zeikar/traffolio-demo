@@ -47,7 +47,7 @@ Two optional extras for the published page come from repository variables (Setti
 
 | Variable | Effect |
 |---|---|
-| `GA_ID` | A GA4 measurement ID (`G-XXXXXXXXXX`). The page loads Google Analytics when it is served over `https`, so a saved copy or a local preview sends nothing. Setting `GA_ID` also widens the page's Content Security Policy to allow Google Analytics, following Google's list for Analytics without Ads features: with Google Signals or Ads linking on, some of its requests are blocked. A browser where `localStorage.ga_internal` is `"1"` is sent with `traffic_type: internal`, for GA's internal-traffic filter. |
+| `GA_ID` | A GA4 measurement ID (`G-XXXXXXXXXX`). The published page loads Google Analytics, and setting `GA_ID` widens the page's Content Security Policy to allow Google Analytics, following Google's list for Analytics without Ads features: with Google Signals or Ads linking on, some of its requests are blocked. A browser where `localStorage.ga_internal` is `"1"` is sent with `traffic_type: internal`, for GA's internal-traffic filter. |
 | `CREDIT_NAME`, `CREDIT_URL` | Together, a `Made by <name>` link to that `http(s)` URL in the page footer. |
 
 An empty variable counts as unset. A malformed `GA_ID`, a `CREDIT_URL` that isn't an `http(s)` URL, or only one of the two `CREDIT_*` variables fails the build step and publishes nothing, so the previously deployed page stays up until the variable is fixed; the run's traffic data is already committed. Loading Google Analytics means visitors' browsers contact Google: say so wherever your site describes its analytics.
