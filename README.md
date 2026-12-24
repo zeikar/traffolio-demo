@@ -20,7 +20,7 @@ This repository is an ordinary instance of the Traffolio template, configured wi
 ![Clones over the last 30 days](assets/clones.svg)
 ![Stars over the last 90 days](assets/stars.svg)
 
-#### Top referrers (last 14 days as of 2026-12-23, UTC)
+#### Top referrers (last 14 days as of 2026-12-24, UTC)
 
 | Referrer | Views from referrer |
 | --- | ---: |
