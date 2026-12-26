@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320" role="img" aria-label="Traffolio: Clones · last 90 days: 357. Data through 2026-12-24 (UTC)">
-<title>Traffolio: Clones · last 90 days: 357. Data through 2026-12-24 (UTC)</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320" role="img" aria-label="Traffolio: Clones · last 90 days: 358. Data through 2026-12-25 (UTC)">
+<title>Traffolio: Clones · last 90 days: 358. Data through 2026-12-25 (UTC)</title>
 <style>svg{--surface:#ffffff;--border:#d0d7de;--text:#1f2328;--muted:#59636e;--grid:#eaeef2;--axis:#8c959f;--views:#0969da;--uniqueViews:#54aeff;--clones:#bc4c00;--uniqueCloners:#fb8f44;--stars:#bf8700;--warn:#7d4e00;--warn-bg:#fff8c5;--warn-border:#d4a72c}@media (prefers-color-scheme:dark){svg{--surface:#151b23;--border:#3d444d;--text:#f0f6fc;--muted:#9198a1;--grid:#262c36;--axis:#656c76;--views:#4493f8;--uniqueViews:#1f6feb;--clones:#f0883e;--uniqueCloners:#bd561d;--stars:#e3b341;--warn:#d29922;--warn-bg:rgba(187,128,9,.15);--warn-border:rgba(187,128,9,.45)}}.card{fill:var(--surface);stroke:var(--border)}.grid{stroke:var(--grid)}.axis{stroke:var(--axis)}.k-views{color:var(--views)}.k-uniqueViews{color:var(--uniqueViews)}.k-clones{color:var(--clones)}.k-uniqueCloners{color:var(--uniqueCloners)}.k-stars{color:var(--stars)}text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:var(--muted);font-size:11px}.title{font-size:13px}.headline{font-size:28px;font-weight:600;fill:var(--text)}.partial{fill:var(--surface)}.partial-key{fill:var(--surface);stroke:var(--muted)}.banner-box{fill:var(--warn-bg);stroke:var(--warn-border)}.banner{font-size:11px;font-weight:700;fill:var(--warn);letter-spacing:1px}.empty{font-size:14px}</style>
 <rect class="card" x="0.5" y="0.5" width="799" height="319" rx="8" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="32" class="title">Clones · last 90 days</text>
-<text x="776" y="32" text-anchor="end">Data through 2026-12-24 (UTC)</text>
-<text x="24" y="70" class="headline">357</text>
+<text x="776" y="32" text-anchor="end">Data through 2026-12-25 (UTC)</text>
+<text x="24" y="70" class="headline">358</text>
 <text x="56" y="254" text-anchor="end">0</text>
 <line class="grid" x1="64" y1="200" x2="776" y2="200" stroke-width="1"/>
 <text x="56" y="204" text-anchor="end">20</text>
@@ -15,26 +15,26 @@
 <line class="axis" x1="64" y1="100" x2="64" y2="250" stroke-width="1"/>
 <line class="axis" x1="64" y1="250" x2="776" y2="250" stroke-width="1"/>
 <line class="axis" x1="64" y1="250" x2="64" y2="254" stroke-width="1"/>
-<text x="64" y="268" text-anchor="middle">Sep 26</text>
+<text x="64" y="268" text-anchor="middle">Sep 27</text>
 <line class="axis" x1="176" y1="250" x2="176" y2="254" stroke-width="1"/>
-<text x="176" y="268" text-anchor="middle">Oct 10</text>
+<text x="176" y="268" text-anchor="middle">Oct 11</text>
 <line class="axis" x1="288" y1="250" x2="288" y2="254" stroke-width="1"/>
-<text x="288" y="268" text-anchor="middle">Oct 24</text>
+<text x="288" y="268" text-anchor="middle">Oct 25</text>
 <line class="axis" x1="400" y1="250" x2="400" y2="254" stroke-width="1"/>
-<text x="400" y="268" text-anchor="middle">Nov 7</text>
+<text x="400" y="268" text-anchor="middle">Nov 8</text>
 <line class="axis" x1="512" y1="250" x2="512" y2="254" stroke-width="1"/>
-<text x="512" y="268" text-anchor="middle">Nov 21</text>
+<text x="512" y="268" text-anchor="middle">Nov 22</text>
 <line class="axis" x1="624" y1="250" x2="624" y2="254" stroke-width="1"/>
-<text x="624" y="268" text-anchor="middle">Dec 5</text>
+<text x="624" y="268" text-anchor="middle">Dec 6</text>
 <line class="axis" x1="736" y1="250" x2="736" y2="254" stroke-width="1"/>
-<text x="736" y="268" text-anchor="middle">Dec 19</text>
+<text x="736" y="268" text-anchor="middle">Dec 20</text>
 <g class="k-clones">
 <linearGradient id="fill-clones" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0.22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
-<path class="area" d="M232 250 L232 250 L240 250 L248 250 L256 250 L264 250 L272 250 L280 250 L288 250 L296 250 L304 250 L312 250 L320 235 L328 250 L336 250 L344 250 L352 128 L360 108 L368 155 L376 243 L384 178 L392 248 L400 245 L408 248 L416 248 L424 245 L432 240 L440 245 L448 230 L456 245 L464 248 L472 240 L480 245 L488 248 L496 245 L504 245 L512 248 L520 248 L528 248 L536 243 L544 248 L552 230 L560 243 L568 248 L576 245 L584 248 L592 245 L600 233 L608 208 L616 240 L624 248 L632 245 L640 245 L648 248 L656 248 L664 245 L672 248 L680 243 L688 245 L696 245 L704 248 L712 245 L720 248 L728 248 L736 245 L744 193 L752 233 L760 190 L768 230 L776 245 L776 250 Z" fill="url(#fill-clones)"/>
-<path class="line clones" d="M232 250 L240 250 L248 250 L256 250 L264 250 L272 250 L280 250 L288 250 L296 250 L304 250 L312 250 L320 235 L328 250 L336 250 L344 250 L352 128 L360 108 L368 155 L376 243 L384 178 L392 248 L400 245 L408 248 L416 248 L424 245 L432 240 L440 245 L448 230 L456 245 L464 248 L472 240 L480 245 L488 248 L496 245 L504 245 L512 248 L520 248 L528 248 L536 243 L544 248 L552 230 L560 243 L568 248 L576 245 L584 248 L592 245 L600 233 L608 208 L616 240 L624 248 L632 245 L640 245 L648 248 L656 248 L664 245 L672 248 L680 243 L688 245 L696 245 L704 248 L712 245 L720 248 L728 248 L736 245 L744 193 L752 233 L760 190 L768 230 L776 245" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path class="area" d="M224 250 L224 250 L232 250 L240 250 L248 250 L256 250 L264 250 L272 250 L280 250 L288 250 L296 250 L304 250 L312 235 L320 250 L328 250 L336 250 L344 128 L352 108 L360 155 L368 243 L376 178 L384 248 L392 245 L400 248 L408 248 L416 245 L424 240 L432 245 L440 230 L448 245 L456 248 L464 240 L472 245 L480 248 L488 245 L496 245 L504 248 L512 248 L520 248 L528 243 L536 248 L544 230 L552 243 L560 248 L568 245 L576 248 L584 245 L592 233 L600 208 L608 240 L616 248 L624 245 L632 245 L640 248 L648 248 L656 245 L664 248 L672 243 L680 245 L688 245 L696 248 L704 245 L712 248 L720 248 L728 245 L736 193 L744 233 L752 190 L760 230 L768 245 L776 248 L776 250 Z" fill="url(#fill-clones)"/>
+<path class="line clones" d="M224 250 L232 250 L240 250 L248 250 L256 250 L264 250 L272 250 L280 250 L288 250 L296 250 L304 250 L312 235 L320 250 L328 250 L336 250 L344 128 L352 108 L360 155 L368 243 L376 178 L384 248 L392 245 L400 248 L408 248 L416 245 L424 240 L432 245 L440 230 L448 245 L456 248 L464 240 L472 245 L480 248 L488 245 L496 245 L504 248 L512 248 L520 248 L528 243 L536 248 L544 230 L552 243 L560 248 L568 245 L576 248 L584 245 L592 233 L600 208 L608 240 L616 248 L624 245 L632 245 L640 248 L648 248 L656 245 L664 248 L672 243 L680 245 L688 245 L696 248 L704 245 L712 248 L720 248 L728 245 L736 193 L744 233 L752 190 L760 230 L768 245 L776 248" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 </g>
 <g class="k-uniqueCloners">
-<path class="line uniqueCloners" d="M232 250 L240 250 L248 250 L256 250 L264 250 L272 250 L280 250 L288 250 L296 250 L304 250 L312 250 L320 248 L328 250 L336 250 L344 250 L352 195 L360 175 L368 210 L376 243 L384 228 L392 248 L400 245 L408 248 L416 248 L424 245 L432 240 L440 245 L448 238 L456 245 L464 248 L472 240 L480 245 L488 248 L496 245 L504 245 L512 248 L520 248 L528 248 L536 243 L544 248 L552 238 L560 245 L568 248 L576 245 L584 248 L592 245 L600 240 L608 223 L616 240 L624 248 L632 245 L640 245 L648 248 L656 248 L664 245 L672 248 L680 245 L688 245 L696 245 L704 248 L712 245 L720 248 L728 248 L736 245 L744 220 L752 235 L760 225 L768 238 L776 245" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path class="line uniqueCloners" d="M224 250 L232 250 L240 250 L248 250 L256 250 L264 250 L272 250 L280 250 L288 250 L296 250 L304 250 L312 248 L320 250 L328 250 L336 250 L344 195 L352 175 L360 210 L368 243 L376 228 L384 248 L392 245 L400 248 L408 248 L416 245 L424 240 L432 245 L440 238 L448 245 L456 248 L464 240 L472 245 L480 248 L488 245 L496 245 L504 248 L512 248 L520 248 L528 243 L536 248 L544 238 L552 245 L560 248 L568 245 L576 248 L584 245 L592 240 L600 223 L608 240 L616 248 L624 245 L632 245 L640 248 L648 248 L656 245 L664 248 L672 245 L680 245 L688 245 L696 248 L704 245 L712 248 L720 248 L728 245 L736 220 L744 235 L752 225 L760 238 L768 245 L776 248" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
 </g>
 <line class="k-clones" x1="24" y1="296" x2="42" y2="296" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
 <text x="48" y="300">Clones</text>
