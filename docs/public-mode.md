@@ -16,6 +16,10 @@
 
 A public-mode repository's charts are public files, so any README can show them, for example the project's own. Each run updates them, and each chart follows the viewer's light or dark GitHub theme (in Safari, the system appearance). The bottom right corner carries a small `Traffolio` credit.
 
+The quickest way is the **Embed** button on the [GitHub Pages dashboard](#github-pages-dashboard): select a repository (or stay on all of them), pick a chart, and copy Markdown for a README or HTML for a blog. The image links back to the dashboard.
+
+Without a published dashboard, write the image yourself:
+
 ```markdown
 ![Views of my-project](https://raw.githubusercontent.com/<user>/<traffolio-repository>/main/assets/repos/<repo_id>/views.svg)
 ```

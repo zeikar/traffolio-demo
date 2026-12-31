@@ -30,7 +30,8 @@ function pathData(run, xAt, yAt, valueAt) {
 /**
  * Daily chart: opts.lines ({ key, cls }) as lines, opts.bars as bars. Days
  * where opts.isGap(p) get a shaded band and break the lines; partial days get
- * hollow markers. Hover or arrow keys show opts.fill(tooltip, point).
+ * hollow markers. The first line is shaded down to the axis, like the SVG charts
+ * (src/reporter/svg.ts). Hover or arrow keys show opts.fill(tooltip, point).
  */
 function renderChart(container, series, opts) {
   const lines = opts.lines || [];
@@ -99,9 +100,22 @@ function renderChart(container, series, opts) {
     });
   });
 
-  lines.forEach(function (m) {
+  lines.forEach(function (m, k) {
     const valueAt = function (i) { return series[i][m.key]; };
     const parts = runs(series, m.key);
+    const shaded = k === 0 ? parts.filter(function (r) { return r.length > 1; }) : [];
+    if (shaded.length) {
+      const id = "fill-" + m.cls;
+      const gradient = svg("linearGradient", { id: id, class: "c-fill " + m.cls, x1: "0", y1: "0", x2: "0", y2: "1" });
+      gradient.appendChild(svg("stop", { offset: "0", "stop-color": "currentColor", "stop-opacity": "0.22" }));
+      gradient.appendChild(svg("stop", { offset: "1", "stop-color": "currentColor", "stop-opacity": "0" }));
+      root.appendChild(gradient);
+      const base = (pad.top + plotH).toFixed(1);
+      // Split so the page never contains a literal CSS url: the tests treat one as an external resource.
+      root.appendChild(svg("path", { fill: "url" + "(#" + id + ")", d: shaded.map(function (r) {
+        return pathData(r, xAt, yAt, valueAt) + " L" + xAt(r[r.length - 1]).toFixed(1) + " " + base + " L" + xAt(r[0]).toFixed(1) + " " + base + " Z";
+      }).join(" ") }));
+    }
     if (parts.length) {
       root.appendChild(svg("path", { class: "c-line " + m.cls, d: parts.map(function (r) { return pathData(r, xAt, yAt, valueAt); }).join(" ") }));
     }

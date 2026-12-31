@@ -30,7 +30,7 @@ export interface DashboardInput {
   releases: Record<string, ReleasesFile>;
   /** Undefined: no followers panel. */
   account: AccountFile | undefined;
-  /** Opt-in extras for a published page (source null); a local page ignores them. */
+  /** Extras for a published page (source null); a local page ignores them. */
   publish?: PublishOptions;
 }
 
@@ -39,6 +39,8 @@ export interface PublishOptions {
   gaId?: string;
   /** A "Made by" link in the footer. */
   credit?: { name: string; url: string };
+  /** URL prefix of the publishing repository's files, ending in "/"; turns on the Embed button. */
+  chartBase?: string;
 }
 
 /** [views, uniqueViews, clones, uniqueCloners] */
@@ -69,6 +71,8 @@ export interface DashboardData {
   dataThroughDate: string | null;
   /** See DashboardInput.source. */
   source: string | null;
+  /** See PublishOptions.chartBase; null on a local page. */
+  chartBase: string | null;
   /** Run date (ascending) -> followers of the account; null without stored counts. */
   followers: Record<string, number> | null;
   /** Keyed by repository id. */
@@ -132,6 +136,7 @@ export function toDashboardData(input: DashboardInput): DashboardData {
   return {
     dataThroughDate: input.status.dataThroughDate,
     source: input.source,
+    chartBase: input.source === null ? (input.publish?.chartBase ?? null) : null,
     followers: input.account ? sortedRecord(input.account.followers, same) : null,
     repos,
   };
@@ -271,9 +276,24 @@ ${input.source === null ? PUBLISHED_NOTE : LOCAL_NOTE}
 <div class="actions">
 <button type="button" class="btn" id="close" hidden>&times; Back to all repositories</button>
 <div class="seg" role="group" aria-label="Period">
-<button type="button" data-period="7d">7d</button><button type="button" data-period="30d">30d</button><button type="button" data-period="90d">90d</button><button type="button" data-period="all">All</button>
+<button type="button" data-period="7d">7d</button><button type="button" data-period="30d">30d</button><button type="button" data-period="90d">90d</button><button type="button" data-period="1y">1y</button><button type="button" data-period="all">All</button>
+</div>
+<button type="button" class="btn" id="embed" aria-expanded="false" aria-controls="embed-panel" hidden>Embed</button>
+</div>
+</section>
+<section class="panel" id="embed-panel" hidden>
+<div class="panelhead"><h2>Embed a chart</h2><p id="embed-sub"></p></div>
+<div class="embedbar">
+<div class="seg" role="group" aria-label="Chart">
+<button type="button" data-embed-chart="views">Views</button><button type="button" data-embed-chart="clones">Clones</button><button type="button" data-embed-chart="stars">Stars</button>
+</div>
+<div class="seg" role="group" aria-label="Format">
+<button type="button" data-embed-format="markdown">Markdown</button><button type="button" data-embed-format="html">HTML</button>
 </div>
 </div>
+<textarea id="embed-code" rows="5" readonly spellcheck="false" aria-label="Embed code"></textarea>
+<div class="embedbar"><button type="button" class="btn" id="embed-copy">Copy</button><span id="embed-status" role="status"></span></div>
+<p class="foot">An image that updates with each collection and links back to this page. The period buttons above don&rsquo;t change it.</p>
 </section>
 <section class="cards" id="cards" aria-live="polite"></section>
 <section class="panel">

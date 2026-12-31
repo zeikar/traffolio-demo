@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { access, cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -14,7 +14,9 @@ import {
   toDashboardData,
 } from "../src/dashboard/html.js";
 import { publishOptions, runDashboard } from "../src/dashboard/run.js";
+import { STYLES } from "../src/dashboard/styles.js";
 import { periodTotals, sumPeriod } from "../src/reporter/aggregate.js";
+import { THEME } from "../src/reporter/svg.js";
 import { demoRoot, loadDemoInput } from "./dashboard-demo.js";
 
 let demo: DashboardInput;
@@ -22,6 +24,9 @@ let demo: DashboardInput;
 beforeAll(async () => {
   demo = await loadDemoInput();
 });
+
+const filesUnder = async (dir: string): Promise<string[]> =>
+  (await readdir(dir, { recursive: true })).map((name) => join(dir, name));
 
 const DATA_OPEN = '<script type="application/json" id="data">';
 
@@ -181,7 +186,16 @@ describe("renderDashboardHtml", () => {
     }
     expect(html).not.toContain('id="chart"');
     expect(CLIENT_UI).toContain('"-chart"');
-    expect(CLIENT_UI).toContain('"unique"');
+    expect(CLIENT_UI).toContain("cls: m.unique");
+  });
+
+  it("draws in the SVG charts' colors, light and dark", () => {
+    const palettes = (css: string) =>
+      ["views", "uniqueViews", "clones", "uniqueCloners", "stars"].map((key) =>
+        [...css.matchAll(new RegExp(`--${key}:(#\\w+)`, "g"))].map((m) => m[1]),
+      );
+    expect(palettes(STYLES)).toEqual(palettes(THEME));
+    for (const colors of palettes(STYLES)) expect(colors).toHaveLength(2);
   });
 
   it("includes the chart drawing code, which is safe to inline", () => {
@@ -221,7 +235,7 @@ describe("client logic (DOM-free) mirrors aggregate.ts", () => {
   it("matches sumPeriod for each repo", () => {
     const ids = Object.keys(demo.days);
     ids.forEach((id, i) => {
-      for (const [period, len] of [["7d", 7], ["30d", 30], ["90d", 90], ["all", "all"]] as const) {
+      for (const [period, len] of [["7d", 7], ["30d", 30], ["90d", 90], ["1y", 365], ["all", "all"]] as const) {
         expect(clientSum(period, [repos[i]!])).toEqual(sumPeriod(demo.days[id]!, end, len));
       }
     });
@@ -253,6 +267,44 @@ describe("client logic (DOM-free) mirrors aggregate.ts", () => {
     const partial = series.find((p) => p.partial)!;
     expect(partial).toMatchObject({ present: 2, total: 3 });
     expect(logic.periodRange("all", null, repos)).toBeNull();
+  });
+});
+
+describe("embedSnippet", () => {
+  type Snippet = (format: string, chart: string, repo: { id: string; fullName: string } | null, chartBase: string, pageUrl: string) => string;
+  const embedSnippet = new Function(`${CLIENT_LOGIC}\nreturn embedSnippet;`)() as Snippet;
+  const base = "https://raw.githubusercontent.com/octo-sample/traffic/main/";
+  const page = "https://octo-sample.github.io/traffic/";
+  const repo = { id: "100001", fullName: "octo-sample/sample-cli" };
+
+  it("links a repository's chart to its view of the page", () => {
+    expect(embedSnippet("markdown", "views", repo, base, page)).toBe(
+      `[![GitHub views of octo-sample/sample-cli](${base}assets/repos/100001/views.svg)](${page}#repo=100001)`,
+    );
+    expect(embedSnippet("html", "stars", repo, base, page)).toBe(
+      `<a href="${page}#repo=100001"><img src="${base}assets/repos/100001/stars.svg" alt="GitHub stars of octo-sample/sample-cli" ` +
+        `width="800" style="max-width:100%;height:auto" loading="lazy"></a>`,
+    );
+  });
+
+  it("uses the README charts for all tracked repositories", () => {
+    expect(embedSnippet("markdown", "clones", null, base, page)).toBe(`[![GitHub clones](${base}assets/clones.svg)](${page})`);
+  });
+
+  it("points at files the collector writes", async () => {
+    const written = await filesUnder(join(import.meta.dirname, "../docs/demo/assets"));
+    for (const chart of ["views", "clones", "stars"]) {
+      for (const r of [repo, null]) {
+        const path = embedSnippet("markdown", chart, r, "", page).match(/\]\(([^)]*)\)/)![1]!;
+        expect(written.some((file) => file.endsWith(`/docs/demo/${path}`)), path).toBe(true);
+      }
+    }
+  });
+
+  it("escapes the repository name for each format", () => {
+    const hostile = { id: "1", fullName: 'o/]("><b>&' };
+    expect(embedSnippet("markdown", "views", hostile, base, page)).toContain('of o/\\]("><b>&](');
+    expect(embedSnippet("html", "views", hostile, base, page)).toContain('alt="GitHub views of o/](&quot;&gt;&lt;b&gt;&amp;"');
   });
 });
 
@@ -320,6 +372,19 @@ describe("runDashboard", () => {
     expect(await runDashboard(["--public", "--data", demoRoot, "--out", bad], { ...io(tmp), env: { GA_ID: "UA-1" } })).toBe(1);
     expect(errors).toEqual(["GA_ID must be a GA4 measurement ID like G-XXXXXXXXXX"]);
     await expect(access(bad)).rejects.toThrow();
+  });
+
+  it("--public knows where Actions commits the charts; a local build doesn't", async () => {
+    const env = { GITHUB_REPOSITORY: "octo-sample/traffic", GITHUB_REF_NAME: "main" };
+    const chartBase = async (args: string[], vars: Record<string, string>): Promise<string | null> => {
+      const out = join(tmp, "page.html");
+      expect(await runDashboard([...args, "--data", demoRoot, "--out", out], { ...io(tmp), env: vars })).toBe(0);
+      return (JSON.parse(embeddedJson(await readFile(out, "utf8"))) as DashboardData).chartBase;
+    };
+    expect(await chartBase(["--public"], env)).toBe("https://raw.githubusercontent.com/octo-sample/traffic/main/");
+    expect(await chartBase(["--public"], { ...env, GITHUB_REF_NAME: "a/b#c" })).toMatch(/\/a\/b%23c\/$/);
+    expect(await chartBase(["--public"], {})).toBeNull();
+    expect(await chartBase([], env)).toBeNull();
   });
 
   it("validates the publish variables, treating empty ones as unset", () => {

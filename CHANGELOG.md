@@ -16,6 +16,7 @@ To update an existing Traffolio repository, see [Updating Traffolio](README.md#u
 - `pages: true` publishes the dashboard to GitHub Pages on each run, from the data the run committed. It only takes effect in a public repository with `public_mode: true`; set the repository's Pages source to GitHub Actions first (see [GitHub Pages dashboard](docs/public-mode.md#github-pages-dashboard)).
 - `npm run dashboard -- --public` builds that page locally: no local path in the header, and it refuses data that lists a private repository.
 - Optional `GA_ID`, `CREDIT_NAME` and `CREDIT_URL` repository variables add Google Analytics and a `Made by` footer link to the published page; its Content Security Policy widens only when `GA_ID` is set. A local dashboard ignores them (see [Analytics and a credit line](docs/public-mode.md#analytics-and-a-credit-line)).
+- The published page has an **Embed** button: it copies Markdown or HTML that shows a chart in another README or a blog, linked back to the page. A local dashboard doesn't have it (see [Embed a chart](docs/public-mode.md#embed-a-chart-in-another-readme)).
 - The published page has a title, a search description and link-preview tags naming its tracked repository (or the account, when it tracks several), and links back to Traffolio. A local dashboard keeps its plain title.
 
 ### Output
@@ -24,6 +25,7 @@ To update an existing Traffolio repository, see [Updating Traffolio](README.md#u
 - The README traffic chart is now two images, `assets/views.svg` and `assets/clones.svg`, and a third, `assets/stars.svg`, shows cumulative stars summed over the tracked repositories for the last 30 days once any of them has star history stored. The table sparkline shows views only, and the local dashboard shows a Views chart and a Clones chart (with unique lines when one repository is selected).
 - The SVG charts follow the viewer's light or dark GitHub theme (in Safari, the system appearance), and the README and repository charts open with a headline number (the period's total, marked `*` when incomplete, or the latest star count) over a shaded line. Public-mode charts can be embedded in other READMEs (see [Embed a chart](docs/public-mode.md#embed-a-chart-in-another-readme)).
 - The README and repository charts carry a small `Traffolio` credit in the bottom right corner. The table sparklines don't.
+- The dashboard has a `1y` period (the last 365 days) between `90d` and `All`, and its line charts match the SVG charts: shaded under the line, with the unique lines in a lighter or darker shade of their metric's color.
 - `assets/traffic.svg` is no longer updated: after updating, run `git rm assets/traffic.svg` and commit. If your README outside the markers links to it, point it at `assets/views.svg`.
 
 ### Documentation

@@ -8,7 +8,7 @@
 export const CLIENT_EXTRAS = String.raw`
 const anyReferrers = repos.some(function (r) { return r.referrers; });
 const relEnd = releaseEnd(repos);
-const PERIOD_LABELS = { "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days", all: "All time" };
+const PERIOD_LABELS = { "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days", "1y": "Last 365 days", all: "All time" };
 
 function renderExtras(repo, scope) {
   renderStars(repo, scope);

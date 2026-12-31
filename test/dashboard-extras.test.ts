@@ -98,6 +98,9 @@ describe("stars and forks", () => {
     expect(logic.growthAdded([cli], "stars", null, end)).toBe(cli.stars);
     expect(logic.growthAdded(repos, "stars", null, end)).toBe(42 + 17 + 8);
     expect(logic.growthAdded([cli], "forks", logic.periodStart("90d", end), end)).toBe(1);
+    // The demo's traffic is too short to tell long periods apart by their sums.
+    expect(logic.periodStart("90d", "2026-10-25")).toBe("2026-07-28");
+    expect(logic.periodStart("1y", "2026-10-25")).toBe("2025-10-26");
     expect(logic.periodStart("30d", end)).toBe("2026-09-26");
   });
 

@@ -11,14 +11,15 @@ export interface DashboardIo {
   cwd: string;
   log: (line: string) => void;
   error: (line: string) => void;
-  /** Read for --public only: GA_ID, CREDIT_NAME, CREDIT_URL. */
+  /** Read for --public only: GA_ID, CREDIT_NAME, CREDIT_URL, and Actions' GITHUB_REPOSITORY and GITHUB_REF_NAME. */
   env?: Readonly<Record<string, string | undefined>>;
 }
 
 /**
- * Opt-in extras for the published page, from the GA_ID, CREDIT_NAME and
- * CREDIT_URL Actions variables (empty when unset; template copies don't
- * inherit variables). Returns an error message for a malformed value.
+ * Extras for the published page: the opt-in GA_ID, CREDIT_NAME and CREDIT_URL
+ * Actions variables (empty when unset; template copies don't inherit
+ * variables), and where the run commits its charts, from the variables Actions
+ * sets itself. Returns an error message for a malformed value.
  */
 export function publishOptions(env: Readonly<Record<string, string | undefined>>): PublishOptions | string {
   const value = (key: string): string | undefined => env[key]?.trim() || undefined;
@@ -34,6 +35,12 @@ export function publishOptions(env: Readonly<Record<string, string | undefined>>
   if (name !== undefined && url !== undefined) {
     if (!/^https?:\/\/[^\s]+$/.test(url) || !URL.canParse(url)) return "CREDIT_URL must be an http(s) URL";
     options.credit = { name, url };
+  }
+  const repository = value("GITHUB_REPOSITORY");
+  const branch = value("GITHUB_REF_NAME");
+  if (repository !== undefined && branch !== undefined) {
+    const ref = branch.split("/").map(encodeURIComponent).join("/");
+    options.chartBase = `https://raw.githubusercontent.com/${repository}/${ref}/`;
   }
   return options;
 }

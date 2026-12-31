@@ -1,4 +1,5 @@
 import { CLIENT_CHART } from "./client-chart.js";
+import { CLIENT_EMBED } from "./client-embed.js";
 import { CLIENT_EXTRAS } from "./client-extras.js";
 import { CLIENT_LOGIC } from "./client-logic.js";
 
@@ -7,7 +8,7 @@ import { CLIENT_LOGIC } from "./client-logic.js";
  * external resources. Kept as String.raw templates, so the code must not use
  * backticks or "${", and must never contain "</script". The pure period/series
  * math lives in client-logic.ts; chart drawing in client-chart.ts; stars,
- * referrers and releases UI in client-extras.ts.
+ * referrers and releases UI in client-extras.ts; the embed panel in client-embed.ts.
  */
 
 export const CLIENT_UI = String.raw`
@@ -114,7 +115,7 @@ function renderHeader() {
 function renderLegend(container, metric, showUnique, scopeIsOverall) {
   container.textContent = "";
   const entries = [{ cls: metric.key, label: metric.label }];
-  if (showUnique) entries.push({ cls: "unique", label: metric.uniqueLabel });
+  if (showUnique) entries.push({ cls: metric.unique, label: metric.uniqueLabel });
   entries.forEach(function (e) {
     const item = h("span");
     const icon = svg("svg", { width: "18", height: "10", "aria-hidden": "true" });
@@ -198,7 +199,7 @@ function renderScope() {
     ? (repo.tracking === "tracked" ? "" : " · " + statusLabel(repo) + ", not in totals")
     : " · daily totals");
   byId("close").hidden = !repo;
-  document.querySelectorAll(".seg button").forEach(function (b) {
+  document.querySelectorAll("[data-period]").forEach(function (b) {
     b.setAttribute("aria-pressed", String(b.getAttribute("data-period") === state.period));
   });
 
@@ -225,7 +226,7 @@ function renderScope() {
 
   METRICS.forEach(function (m) {
     const lines = [{ key: m.key, cls: m.key }];
-    if (repo) lines.push({ key: m.unique, cls: "unique" });
+    if (repo) lines.push({ key: m.unique, cls: m.unique });
     renderLegend(byId(m.key + "-legend"), m, Boolean(repo), !repo);
     renderChart(byId(m.key + "-chart"), series, {
       label: "Daily " + m.key + (repo ? " for " + repo.fullName : " across tracked repositories"),
@@ -236,6 +237,7 @@ function renderScope() {
     });
   });
   renderExtras(repo, scope);
+  renderEmbed(repo, scope);
 }
 
 // ---- table --------------------------------------------------------------
@@ -419,7 +421,7 @@ function renderBody() {
 
 // ---- wiring -------------------------------------------------------------
 
-document.querySelectorAll(".seg button").forEach(function (b) {
+document.querySelectorAll("[data-period]").forEach(function (b) {
   b.addEventListener("click", function () {
     state.period = b.getAttribute("data-period");
     renderScope();
@@ -456,7 +458,7 @@ window.addEventListener("resize", function () {
 });
 `;
 
-// Runs last, so every const in the UI and extras parts is initialized.
+// Runs last, so every const in the UI, extras and embed parts is initialized.
 const CLIENT_INIT = "renderHeader();\nrenderHead();\nrenderScope();\nrenderBody();\n";
 
-export const CLIENT_SCRIPT = `(function () {\n"use strict";\n${CLIENT_LOGIC}\n${CLIENT_UI}\n${CLIENT_CHART}\n${CLIENT_EXTRAS}\n${CLIENT_INIT}})();\n`;
+export const CLIENT_SCRIPT = `(function () {\n"use strict";\n${CLIENT_LOGIC}\n${CLIENT_UI}\n${CLIENT_CHART}\n${CLIENT_EXTRAS}\n${CLIENT_EMBED}\n${CLIENT_INIT}})();\n`;

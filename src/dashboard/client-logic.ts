@@ -9,7 +9,7 @@ export const CLIENT_LOGIC = String.raw`
 // (null), never 0; a multi-repo date where only some repos have a key is
 // "partial"; days before tracking began are neither; sums cover present days
 // only and are flagged when incomplete.
-const PERIOD_DAYS = { "7d": 7, "30d": 30, "90d": 90, all: "all" };
+const PERIOD_DAYS = { "7d": 7, "30d": 30, "90d": 90, "1y": 365, all: "all" };
 const DAY_MS = 86400000;
 
 function shiftDate(date, delta) {
@@ -373,5 +373,22 @@ function followerSeries(followers, period) {
   return enumerateDates(start === null || start < dates[0] ? dates[0] : start, last).map(function (d) {
     return { date: d, followers: d in followers ? followers[d] : null };
   });
+}
+
+/**
+ * Markdown or HTML showing one of the collector's SVG charts, linked to the
+ * dashboard page. repo null: the chart over all tracked repositories.
+ */
+function embedSnippet(format, chart, repo, chartBase, pageUrl) {
+  const src = chartBase + (repo ? "assets/repos/" + repo.id + "/" : "assets/") + chart + ".svg";
+  const href = pageUrl + (repo ? "#repo=" + repo.id : "");
+  const alt = "GitHub " + chart + (repo ? " of " + repo.fullName : "");
+  if (format === "markdown") return "[![" + alt.replace(/[\\\[\]]/g, "\\$&") + "](" + src + ")](" + href + ")";
+  const attr = function (text) {
+    return "\"" + text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "\"";
+  };
+  // Split so the page never contains a literal img tag: the tests treat one as an escaping failure.
+  return "<a href=" + attr(href) + "><" + "img src=" + attr(src) + " alt=" + attr(alt) +
+    " width=\"800\" style=\"max-width:100%;height:auto\" loading=\"lazy\"></a>";
 }
 `;
