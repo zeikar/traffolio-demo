@@ -50,5 +50,5 @@
 <circle class="partial-key" cx="29" cy="296" r="3.5" stroke-width="1.5"/>
 <text x="38" y="300">partial day</text>
 <text x="114" y="300">* total has missing or partial days</text>
-<text x="776" y="300" text-anchor="end">Daily totals across tracked repos</text>
+<text x="776" y="300" text-anchor="end">Daily totals across tracked repos · Traffolio</text>
 </svg>

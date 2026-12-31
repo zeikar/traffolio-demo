@@ -157,7 +157,7 @@ export function renderSection(model: DashboardModel, opts: RenderOptions): strin
     `![Views over the last 30 days](${opts.viewsSvgPath})`,
     `![Clones over the last 30 days](${opts.clonesSvgPath})`,
   );
-  if (opts.starsSvgPath) out.push(`![Stars over the last 90 days](${opts.starsSvgPath})`);
+  if (opts.starsSvgPath) out.push(`![Stars over the last 30 days](${opts.starsSvgPath})`);
   out.push("");
   if (opts.topReferrers) out.push(...referrerTable(opts.topReferrers));
   out.push(

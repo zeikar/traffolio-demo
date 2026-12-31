@@ -10,7 +10,7 @@ import {
   type DashboardRow,
   type DayMap,
 } from "../../src/reporter/aggregate.js";
-import { buildRepoPageModel, loadRepoExtras, type RepoExtras } from "../../src/reporter/repo-model.js";
+import { buildRepoPageModel, loadRepoExtras, type RepoExtras, totalStarSeries } from "../../src/reporter/repo-model.js";
 import { createStore } from "../../src/storage/store.js";
 import type { GrowthFile, ReleasesFile } from "../../src/types.js";
 import { demoRoot } from "../dashboard-demo.js";
@@ -118,5 +118,18 @@ describe("loadRepoExtras", () => {
     const computed: ExtrasFiles = { growth: [fresh], referrers: [], releases: [] };
     expect((await loadRepoExtras(store, "100001", computed)).growth).toBe(fresh);
     expect((await loadRepoExtras(store, "100002", computed)).growth).toEqual((await store.readGrowth("100002"))!);
+  });
+});
+
+describe("totalStarSeries", () => {
+  it("sums the histories over the 30 days ending at the given date, folding earlier stars into the first total", () => {
+    const series = totalStarSeries(
+      [{ "2026-09-25": 5, "2026-10-01": 1 }, { "2026-10-01": 2, "2026-10-25": 3, "2026-10-26": 9 }],
+      "2026-10-25",
+    );
+    expect(series).toHaveLength(30);
+    expect(series[0]).toEqual({ date: "2026-09-26", total: 5 });
+    expect(series.find((p) => p.date === "2026-10-01")?.total).toBe(8);
+    expect(series.at(-1)).toEqual({ date: "2026-10-25", total: 11 });
   });
 });

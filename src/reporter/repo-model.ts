@@ -12,6 +12,7 @@ import type {
 } from "../types.js";
 import {
   REPO_SERIES_DAYS,
+  SERIES_DAYS,
   repoSeries,
   shiftDate,
   sumPeriod,
@@ -86,11 +87,11 @@ function starSeries(stars: Record<string, number>, start: string, end: string): 
   });
 }
 
-/** The README stars chart: several repositories' star histories summed, over the repository-page window ending at `end`. */
+/** The README stars chart: several repositories' star histories summed, over the same window as its views and clones charts. */
 export function totalStarSeries(histories: Record<string, number>[], end: string): { date: string; total: number }[] {
   const merged: Record<string, number> = {};
   for (const stars of histories) for (const [date, n] of Object.entries(stars)) merged[date] = (merged[date] ?? 0) + n;
-  return starSeries(merged, shiftDate(end, 1 - REPO_SERIES_DAYS), end);
+  return starSeries(merged, shiftDate(end, 1 - SERIES_DAYS), end);
 }
 
 function newestSnapshotDate(dates: string[]): string | undefined {

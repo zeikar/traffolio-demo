@@ -27,7 +27,7 @@ export interface ChartSpec {
   partial?: boolean[];
   /** Top right, e.g. "Data through 2026-10-25 (UTC)". */
   asOf: string;
-  /** Bottom right context, e.g. "Daily totals across tracked repos". */
+  /** Bottom right context before the credit, e.g. "Daily totals across tracked repos". */
   note?: string;
   emptyText: string;
   /** Adds a `SAMPLE DATA` banner (demo output). */
@@ -38,6 +38,8 @@ const WIDTH = 800;
 const HEIGHT = 320;
 const PLOT = { left: 64, right: 776, top: 100, bottom: 250 };
 const LEGEND_Y = 296;
+// Plain text, not a link: links inside an SVG shown through <img> can't be clicked.
+const CREDIT = "Traffolio";
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
@@ -124,7 +126,7 @@ function header(spec: ChartSpec, withHeadline: boolean): string[] {
   return parts;
 }
 
-/** Bottom row: line keys (only when there's more than one line), the partial-day and `*` keys, and the note. */
+/** Bottom row: line keys (only when there's more than one line), the partial-day and `*` keys, the note and the credit. */
 function footer(lines: ChartLine[], showPartial: boolean, incomplete: boolean, note: string | undefined): string[] {
   const y = LEGEND_Y;
   const parts: string[] = [];
@@ -147,7 +149,8 @@ function footer(lines: ChartLine[], showPartial: boolean, incomplete: boolean, n
     x += 90;
   }
   if (incomplete) parts.push(text(x, y + 4, "* total has missing or partial days"));
-  if (note !== undefined) parts.push(text(PLOT.right, y + 4, note, ' text-anchor="end"'));
+  const right = note === undefined ? CREDIT : `${note} · ${CREDIT}`;
+  parts.push(text(PLOT.right, y + 4, right, ' text-anchor="end"'));
   return parts;
 }
 
@@ -393,10 +396,16 @@ export function repoClonesChart(points: RepoSeriesPoint[], incomplete: boolean, 
   );
 }
 
-function starsChart(stars: { date: string; total: number }[], note: string, sampleLabel: boolean): string {
+/** "Total stars": the headline is the running total, not the period's sum as in the views and clones charts. */
+function starsChart(
+  stars: { date: string; total: number }[],
+  days: number,
+  note: string,
+  sampleLabel: boolean,
+): string {
   const dates = stars.map((s) => s.date);
   return renderChartSvg({
-    title: "Stars",
+    title: `Total stars · last ${days} days`,
     headline: stars[stars.length - 1]?.total ?? 0,
     dates,
     lines: [{ key: "stars", label: "Stars", values: stars.map((s) => s.total), area: true }],
@@ -408,10 +417,10 @@ function starsChart(stars: { date: string; total: number }[], note: string, samp
 }
 
 export function repoStarsChart(stars: { date: string; total: number }[], sampleLabel: boolean): string {
-  return starsChart(stars, "Last 90 days", sampleLabel);
+  return starsChart(stars, 90, "Cumulative total", sampleLabel);
 }
 
 /** The README's stars chart: cumulative stars summed over the tracked repos. */
 export function totalStarsChart(stars: { date: string; total: number }[], sampleLabel: boolean): string {
-  return starsChart(stars, "Tracked repos · last 90 days", sampleLabel);
+  return starsChart(stars, 30, "Cumulative total across tracked repos", sampleLabel);
 }

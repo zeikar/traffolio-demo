@@ -230,6 +230,12 @@ describe("renderChartSvg", () => {
     expect(renderChartSvg({ ...spec, partial: [false, false, true] })).toContain(PARTIAL_TEXT);
   });
 
+  it("credits Traffolio after the note, with or without data", () => {
+    expect(renderChartSvg(spec)).toContain(">Traffolio</text>");
+    expect(renderChartSvg({ ...spec, note: "N" })).toContain(">N · Traffolio</text>");
+    expect(renderChartSvg({ ...spec, dates: [], lines: [], note: "N" })).toContain(">N · Traffolio</text>");
+  });
+
   it("renders the placeholder when every value is null", () => {
     const svg = renderChartSvg({
       ...spec,
@@ -278,14 +284,16 @@ describe("per-repository charts", () => {
   it("draws stars as one line headlined by the latest total", () => {
     const svg = repoStarsChart(dates.map((date, i) => ({ date, total: i })), false);
     expect(count(svg, /<path class="line /g)).toBe(1);
-    expect(svg).toContain(">Stars</text>");
+    expect(svg).toContain(">Total stars · last 90 days</text>");
     expect(headline(svg)).toBe("89");
   });
 
   it("notes the README stars chart as a sum over the tracked repos", () => {
     const stars = dates.map((date, i) => ({ date, total: i }));
-    expect(totalStarsChart(stars, false)).toContain("Tracked repos · last 90 days");
-    expect(repoStarsChart(stars, false)).toContain("Last 90 days");
+    expect(totalStarsChart(stars, false)).toContain("Cumulative total across tracked repos");
+    expect(repoStarsChart(stars, false)).not.toContain("tracked repos");
+    expect(totalStarsChart(stars, false)).toContain("Total stars · last 30 days");
+    expect(repoStarsChart(stars, false)).toContain("Total stars · last 90 days");
     expect(totalStarsChart([], false)).toContain("No star history stored");
   });
 

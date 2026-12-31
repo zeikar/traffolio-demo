@@ -43,7 +43,7 @@ describe("renderSection", () => {
   it("adds the stars chart under the traffic charts only when given a path", () => {
     const withStars = renderSection(model, { ...opts, starsSvgPath: "./stars.svg" });
     expect(withStars).toContain(
-      "![Clones over the last 30 days](./clones.svg)\n![Stars over the last 90 days](./stars.svg)\n",
+      "![Clones over the last 30 days](./clones.svg)\n![Stars over the last 30 days](./stars.svg)\n",
     );
     expect(renderSection(model, opts)).not.toContain("stars.svg");
   });

@@ -14,7 +14,7 @@ data/
   releases/<repo_id>.json    cumulative release downloads per run date (only repos with release assets)
   account.json               follower count of the token's account per run date (not in public mode)
 assets/views.svg, clones.svg generated README charts (last 30 days)
-assets/stars.svg             README chart of cumulative stars across tracked repos (last 90 days)
+assets/stars.svg             README chart of cumulative stars across tracked repos (last 30 days)
 assets/sparklines/<repo_id>.svg   30-day views trend shown in the README table
 assets/repos/<repo_id>/views.svg, clones.svg, stars.svg   90-day charts of the repository page
 repos/<repo_id>.md           per-repository page (totals, charts, referrers, releases)

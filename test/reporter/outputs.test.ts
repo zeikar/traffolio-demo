@@ -59,8 +59,8 @@ describe("renderOutputs", () => {
       let total = 0;
       for (const id of ids) total += await growthStars(input, id);
       expect(await starsHeadline(input)).toBe(String(total));
-      expect(files.find(([path]) => path === "assets/stars.svg")![1]).toContain("Tracked repos · last 90 days");
-      expect(section).toContain("![Stars over the last 90 days](assets/stars.svg)");
+      expect(files.find(([path]) => path === "assets/stars.svg")![1]).toContain("Total stars · last 30 days");
+      expect(section).toContain("![Stars over the last 30 days](assets/stars.svg)");
     });
 
     it("leaves out repositories that are no longer tracked", async () => {
