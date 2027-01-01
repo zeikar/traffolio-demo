@@ -1,0 +1,24 @@
+{
+  "month": "2027-01",
+  "repositoryId": 1436712184,
+  "schemaVersion": 1,
+  "snapshots": {
+    "2027-01-01": {
+      "paths": [
+        {
+          "count": 3,
+          "path": "/zeikar/traffolio",
+          "title": "Overview",
+          "uniques": 2
+        }
+      ],
+      "referrers": [
+        {
+          "count": 2,
+          "referrer": "github.com",
+          "uniques": 2
+        }
+      ]
+    }
+  }
+}
